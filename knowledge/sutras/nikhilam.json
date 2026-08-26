@@ -1,0 +1,256 @@
+{
+  "sutra_id": "S02",
+  "name": "Nikhilam Navatashcaramam Dashatah",
+  "sanskrit": "निखिलं नवतश्चरमं दशतः",
+  "transliteration": "Nikhilam Navatashcaramam Dashatah",
+  "translation": "All from 9 and the last from 10",
+
+  "source": {
+    "source_id": "SRC001",
+    "title": "Vedic Mathematics",
+    "author": "Swami Bharati Krishna Tirtha",
+    "edition": "1965",
+    "primary_source": true,
+    "chapter": "Chapter II",
+    "pages": [13, 14, 15, 16, 17, 18, 19]
+  },
+
+  "status": "knowledge_stage",
+
+  "description": {
+    "summary": "A sutra presented in the source as a rule of complements and used in multiplication when numbers are suitably related to a convenient base.",
+    "mathematical_focus": "Complement-based arithmetic around a convenient base.",
+    "primary_mvp_operation": "multiplication"
+  },
+
+  "linguistic_interpretation": {
+    "word_breakdown": [
+      {
+        "part": "Nikhilam",
+        "meaning": "all"
+      },
+      {
+        "part": "Navatah",
+        "meaning": "from 9"
+      },
+      {
+        "part": "Charamam",
+        "meaning": "the last"
+      },
+      {
+        "part": "Dashatah",
+        "meaning": "from 10"
+      }
+    ],
+    "overall_meaning": "All from 9 and the last from 10",
+    "source_status": "Derived from the supplied 1965 source and its stated translation."
+  },
+
+  "mathematical_interpretation": {
+    "principle": "Use a convenient power-of-ten base and work with the deviations of the operands from that base.",
+    "core_identity": "(x-a)(x-b) = x(x-a-b) + ab",
+    "interpretation": "The multiplication can be represented as a left component associated with the base and a right component formed from the product of the deviations.",
+    "source_page": 16
+  },
+
+  "operation": {
+    "primary": "multiplication",
+    "related_concept": "complements",
+    "supported_mvp": true
+  },
+
+  "base_selection": {
+    "description": "Select a convenient power-of-ten base to which the operands are suitably related.",
+    "supported_bases": [
+      10,
+      100,
+      1000
+    ],
+    "general_pattern": "10^n",
+    "selection_reason": "The base should make the deviations from the operands convenient.",
+    "source_pages": [14, 17, 18, 19]
+  },
+
+  "deviation_model": {
+    "formula": "d = operand - base",
+    "below_base": "negative deviation",
+    "above_base": "positive deviation",
+    "mixed_case": "one positive and one negative deviation",
+    "source_pages": [14, 17, 19]
+  },
+
+  "multiplication_cases": {
+
+    "both_below_base": {
+      "description": "Both operands are below the selected base.",
+      "deviation_pattern": "negative, negative",
+      "left_operation": "cross-subtract the deviation from the other operand",
+      "right_operation": "multiply the two deviations",
+      "example": {
+        "expression": "98 × 97",
+        "base": 100,
+        "deviation_a": -2,
+        "deviation_b": -3,
+        "left_part": 95,
+        "raw_right_part": 6,
+        "right_part": "06",
+        "result": 9506
+      },
+      "source_pages": [14, 15]
+    },
+
+    "both_above_base": {
+      "description": "Both operands are above the selected base.",
+      "deviation_pattern": "positive, positive",
+      "left_operation": "cross-add the excess/deviation",
+      "right_operation": "multiply the two positive deviations",
+      "source_page": 19
+    },
+
+    "mixed": {
+      "description": "One operand is above the base and the other is below the base.",
+      "deviation_pattern": "positive, negative",
+      "left_operation": "combine the cross-adjustment according to the signs of the deviations",
+      "right_operation": "multiply the signed deviations",
+      "source_page": 19,
+      "implementation_status": "research_verified_before_implementation"
+    }
+  },
+
+  "core_algorithm": {
+    "step_1": {
+      "name": "Choose base",
+      "description": "Select a convenient power-of-ten base."
+    },
+    "step_2": {
+      "name": "Calculate deviations",
+      "formula": "dA = A - base; dB = B - base"
+    },
+    "step_3": {
+      "name": "Calculate left component",
+      "description": "Use the cross-adjustment between an operand and the other operand's deviation."
+    },
+    "step_4": {
+      "name": "Calculate right component",
+      "formula": "right = dA × dB"
+    },
+    "step_5": {
+      "name": "Normalize right component",
+      "description": "The right component must respect the digit width determined by the base."
+    },
+    "step_6": {
+      "name": "Handle carry or borrow",
+      "description": "If the right component exceeds the available width, carry the surplus to the left; signed cases may require corresponding normalization."
+    },
+    "step_7": {
+      "name": "Pad right component",
+      "description": "If the right component has fewer digits than the base width, preserve leading zeroes."
+    },
+    "step_8": {
+      "name": "Combine",
+      "description": "Combine the normalized left component with the right component using the selected base."
+    }
+  },
+
+  "right_component": {
+    "formula": "dA × dB",
+    "width_rule": "base digit width excluding the leading 1",
+    "base_10_width": 1,
+    "base_100_width": 2,
+    "base_1000_width": 3,
+    "padding_required": true,
+    "carry_required_when_overflow": true,
+    "source_pages": [16, 18]
+  },
+
+  "alternative_left_component_forms": {
+    "description": "The source presents multiple equivalent ways of obtaining the left-hand portion.",
+    "status": "source_verified",
+    "source_pages": [14, 15]
+  },
+
+  "algebraic_basis": {
+    "identity": "(x-a)(x-b) = x(x-a-b) + ab",
+    "purpose": "Provides the algebraic basis for the decomposition used by the multiplication procedure.",
+    "source_page": 16
+  },
+
+  "larger_bases": {
+    "base_100": {
+      "supported": true,
+      "source_pages": [17, 18]
+    },
+    "base_1000": {
+      "supported": true,
+      "source_page": 19
+    },
+    "generalization": "The method can be applied using a convenient power-of-ten base with an appropriate right-side digit width."
+  },
+
+  "applicability": {
+    "primary": "Multiplication involving numbers suitably related to a convenient power-of-ten base.",
+    "good_cases": [
+      "Numbers close to 10",
+      "Numbers close to 100",
+      "Numbers close to 1000",
+      "Numbers where deviations from the selected base are small or convenient"
+    ],
+    "method_selection_note": "The source discusses the relative convenience of methods for different numerical forms."
+  },
+
+  "limitations": {
+    "known_from_source": [
+      "The convenience of the method depends on the relationship of the operands to a suitable base.",
+      "The right component must be handled using the correct digit width.",
+      "Carry handling is required when the right component exceeds the available width.",
+      "Leading zeroes must be retained when required by the base width."
+    ],
+    "not_established": [
+      "A universal numerical threshold for what counts as 'near' a base is not encoded here because the source does not establish one universal percentage threshold."
+    ]
+  },
+
+  "worked_examples": [
+    {
+      "expression": "98 × 97",
+      "base": 100,
+      "source_pages": [14, 15],
+      "status": "source_example"
+    },
+    {
+      "expression": "94 × 81",
+      "base": 100,
+      "source_page": 17,
+      "status": "source_example"
+    },
+    {
+      "expression": "123 × 89",
+      "base": 100,
+      "source_page": 17,
+      "status": "source_example"
+    }
+  ],
+
+  "future_capabilities": {
+    "division": {
+      "status": "planned",
+      "description": "The same book contains a separate chapter describing division by the Nikhilam method.",
+      "chapter": "Chapter IV"
+    }
+  },
+
+  "implementation_rules": {
+    "knowledge_only": true,
+    "do_not_execute_json": true,
+    "algorithm_identifier": "nikhilam_multiplication",
+    "computation_must_be_deterministic": true,
+    "verification_required": true,
+    "explanation_must_use_structured_trace": true
+  },
+
+  "verification": {
+    "required": true,
+    "method": "independent_integer_multiplication",
+    "purpose": "Confirm that the symbolic Nikhilam procedure produces the same result as ordinary integer multiplication."
+  }
+}

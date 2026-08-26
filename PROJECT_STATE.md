@@ -1,0 +1,24 @@
+## Current State
+
+- Nikhilam knowledge JSON exists at `knowledge/sutras/nikhilam.json`.
+- Knowledge model and loader have been implemented.
+- Knowledge loading tests pass.
+- Nikhilam interpretation decoder has been implemented.
+- Decoder tests pass.
+- Sanskrit interpretation layer implemented.
+- Phrase/segment decoding tests pass.
+- Mathematical interpretation layer implemented.
+- Mathematical interpretation tests pass.
+- Nikhilam numerical solver implemented.
+- Supported bases: 10, 100, and 1000.
+- Supported operand cases include below-base, above-base, mixed-sign, and zero-deviation multiplication.
+- Structured solution trace implemented.
+- Independent verification implemented.
+- Numerical solver tests pass.
+- Reasoning/Explanation layer implemented.
+- Structured explanation trace implemented.
+- Explanation consumes the solver output.
+- Explanation does not perform independent calculation.
+- Single-page Streamlit frontend implemented.
+- Frontend consumes the existing solver and explanation pipeline.
+- Frontend tests pass.
