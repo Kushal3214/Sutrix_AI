@@ -87,6 +87,29 @@ def test_interpreter_works_through_knowledge_base_and_sutra_decoder() -> None:
     assert interpretation.sutra == "Nikhilam Navatashcaramam Dashatah"
 
 
+@pytest.mark.parametrize(
+    ("sutra_id", "sanskrit", "transliteration", "translation"),
+    [
+        ("S03", "ऊर्ध्वतिर्यग्भ्याम्", "Ūrdhva-tiryagbhyām", "vertically and cross-wise"),
+        ("S04", "परावर्त्य योजयेत्", "Parāvartya Yojayet", "Transpose and apply."),
+    ],
+)
+def test_new_sutra_linguistic_decoding_is_populated(
+    sutra_id, sanskrit, transliteration, translation
+) -> None:
+    decoded_sutra = SutraDecoder(KnowledgeBase.load()).decode(sutra_id)
+    interpretation = SanskritInterpreter().interpret(decoded_sutra)
+
+    assert interpretation.sanskrit == sanskrit
+    assert interpretation.transliteration == transliteration
+    assert interpretation.translation == translation
+    assert len(interpretation.segments) == 1
+    assert interpretation.segments[0].transliteration == transliteration
+    assert interpretation.segments[0].sanskrit == sanskrit
+    assert interpretation.segments[0].sanskrit_status == "source_supported"
+    assert interpretation.segments[0].literal_meaning == translation
+
+
 def test_invalid_sutra_request_is_handled_by_existing_architecture() -> None:
     decoder = SutraDecoder(KnowledgeBase.load())
 

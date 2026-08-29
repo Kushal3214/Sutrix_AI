@@ -28,7 +28,7 @@ class Verification:
 
 @dataclass(frozen=True)
 class Solution:
-    """A complete Nikhilam calculation and its structured trace."""
+    """A complete sutra calculation and its structured trace."""
 
     sutra_id: str
     operation: str
@@ -45,3 +45,14 @@ class Solution:
     result: int
     steps: tuple[CalculationStep, ...]
     verification: Verification
+    aligned_operands: tuple[str, str] = ()
+    positional_products: tuple[Mapping[str, Any], ...] = ()
+    positional_sums: tuple[int, ...] = ()
+    carries: tuple[int, ...] = ()
+    output_digits: tuple[int, ...] = ()
+    quotient: int | None = None
+    remainder: int | None = None
+    transformed_divisor_coefficients: tuple[int, ...] = ()
+    successive_quotient_calculations: tuple[Mapping[str, Any], ...] = ()
+    intermediate_values: tuple[int, ...] = ()
+    corrections: tuple[Mapping[str, Any], ...] = ()

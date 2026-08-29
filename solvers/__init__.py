@@ -8,6 +8,11 @@ from .nikhilam_solver import (
     UnsupportedBaseError,
     VerificationError,
 )
+from .urdhva_tiryagbhyam_solver import UrdhvaTiryagbhyamSolver
+from .paravartya_yojayet_solver import (
+    ParavartyaYojayetSolver,
+    UnsupportedDivisionError,
+)
 
 __all__ = [
     "InvalidOperandError",
@@ -16,4 +21,7 @@ __all__ = [
     "SolverError",
     "UnsupportedBaseError",
     "VerificationError",
+    "UrdhvaTiryagbhyamSolver",
+    "ParavartyaYojayetSolver",
+    "UnsupportedDivisionError",
 ]

@@ -55,9 +55,10 @@ class SanskritInterpreter:
     def _segment_from_breakdown(
         item: Mapping[str, Any], source_reference: Mapping[str, Any]
     ) -> SanskritSegment:
+        segment_sanskrit = item.get("sanskrit")
         return SanskritSegment(
-            sanskrit=None,
-            sanskrit_status="not_established",
+            sanskrit=str(segment_sanskrit) if segment_sanskrit else None,
+            sanskrit_status="source_supported" if segment_sanskrit else "not_established",
             transliteration=str(item.get("part", "")),
             literal_meaning=str(item.get("meaning", "")),
             mathematical_significance=None,

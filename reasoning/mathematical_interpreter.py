@@ -32,6 +32,30 @@ class MathematicalInterpreter:
 
     def interpret(self, decoded_sutra: DecodedSutra) -> MathematicalInterpretation:
         """Project source-backed mathematical knowledge into a structured explanation."""
+        if decoded_sutra.sutra_id == "S03":
+            algorithm = decoded_sutra.core_algorithm
+            return MathematicalInterpretation(
+                sutra_id=decoded_sutra.sutra_id,
+                principle=decoded_sutra.mathematical_principle,
+                primary_operation=decoded_sutra.primary_operation,
+                base_concept={},
+                deviation_concept={},
+                cases={},
+                left_component={},
+                right_component={},
+                normalization={},
+                applicability=self._applicability_items(decoded_sutra.applicability),
+                limitations=tuple(decoded_sutra.limitations.get("known_from_source", ())),
+                algebraic_basis=decoded_sutra.algebraic_basis,
+                source_references=(decoded_sutra.source_references,),
+                knowledge_status="source_grounded",
+                statement_statuses={
+                    "principle": "source_supported",
+                    "algebraic_basis": "source_supported",
+                    "algorithm": "algorithmic_interpretation",
+                    "algorithm_id": algorithm.get("algorithm_identifier", ""),
+                },
+            )
         cases = {
             "both_below_base": self._case_without_result(
                 decoded_sutra.below_base_multiplication_case

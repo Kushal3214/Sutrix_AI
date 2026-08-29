@@ -47,7 +47,11 @@ class ExplanationGenerator:
                 ),
             },
             steps=steps,
-            final_answer=solution.result,
+            final_answer=(
+                {"quotient": solution.quotient, "remainder": solution.remainder}
+                if solution.operation == "division"
+                else solution.result
+            ),
             verification={
                 "verified": solution.verification.verified,
                 "expression": solution.verification.verification_expression,
@@ -67,11 +71,30 @@ class ExplanationGenerator:
             step_number=step.number,
             title=self._step_title(step.operation, step.name),
             operation=step.operation,
-            expression=step.expression,
+            expression=self._step_expression(step, solution),
             computed_value=step.computed_value,
             explanation=explanation,
             status="calculation",
         )
+
+    @staticmethod
+    def _step_expression(step: Any, solution: Solution) -> str:
+        if step.operation == "successive_quotients":
+            calculations = solution.successive_quotient_calculations
+            return " ; ".join(
+                f"digit {item['position'] + 1}: {item['input_digit']} + "
+                f"{item['terms']} = {item['quotient_coefficient']}"
+                for item in calculations
+            ) or "No quotient terms are required."
+        if step.operation == "remainder_correction":
+            if not solution.corrections:
+                return f"working remainder = {solution.remainder}"
+            return " ; ".join(
+                f"{correction['type']}: Q = {correction.get('quotient', solution.quotient)}, "
+                f"R = {correction.get('remainder', solution.remainder)}"
+                for correction in solution.corrections
+            )
+        return step.expression
 
     @staticmethod
     def _step_title(operation: str, fallback: str) -> str:
@@ -84,6 +107,11 @@ class ExplanationGenerator:
             "composition": "Combine components",
             "result": "Result",
             "verification": "Independent verification",
+            "alignment": "Align the numbers",
+            "vertical_crosswise": "Vertical and cross-wise products",
+            "positional_sums": "Sum positional contributions",
+            "carry_propagation": "Propagate carries",
+            "digit_composition": "Combine the digits",
         }
         return titles.get(operation, fallback)
 
@@ -116,9 +144,31 @@ class ExplanationGenerator:
         if operation == "composition":
             return "The normalized left and right components are combined using the selected base."
         if operation == "result":
-            return "This is the result produced by the preceding Nikhilam components."
+            if solution.sutra_id == "S02":
+                return "This is the result produced by the preceding Nikhilam components."
+            return "This is the result produced by vertical and cross-wise digit multiplication."
         if operation == "verification":
-            return "The completed Nikhilam result is checked independently using conventional multiplication."
+            return "The completed result is checked independently using conventional multiplication."
+        if operation == "alignment":
+            return "The operands are aligned by place value, padding the shorter operand with leading zeroes."
+        if operation == "vertical_crosswise":
+            return "Each output position receives its vertical or cross-wise digit products from the solver trace."
+        if operation == "positional_sums":
+            return "Products contributing to each output position are added before carries are propagated."
+        if operation == "carry_propagation":
+            return "Each positional total is split into an output digit and a carry to the next position."
+        if operation == "digit_composition":
+            return "The output digits are combined by place value into the solver result."
+        if operation == "identify_divisor":
+            return "The divisor is identified as the main divisor component for the supported Parāvartya procedure."
+        if operation == "transpose_coefficients":
+            return "The non-leading divisor digits are transposed into the signed coefficients used successively."
+        if operation == "successive_quotients":
+            return "Successive quotient coefficients are calculated from the dividend digits and transposed coefficients."
+        if operation == "remainder_correction":
+            return "The working remainder is normalized; a negative remainder is corrected by borrowing one divisor from the quotient."
+        if operation == "division_result":
+            return "The final quotient and remainder are produced by the Parāvartya calculation."
         return "This explanation reflects the corresponding structured solver step."
 
     @staticmethod
@@ -146,6 +196,8 @@ class ExplanationGenerator:
     def _applicability_explanation(
         solution: Solution, mathematics: MathematicalInterpretation
     ) -> str:
+        if solution.sutra_id == "S04":
+            return "Parāvartya Yojayet applies here as supported numerical division using transposed divisor coefficients."
         if solution.case == "mixed":
             return "The method applies with signed deviations, including the mixed-sign case."
         return "The method applies because the operands are related to a supported convenient base."

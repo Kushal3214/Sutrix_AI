@@ -53,9 +53,30 @@ class KnowledgeBase:
     def load(cls, path: str | Path = DEFAULT_SUTRAS_PATH) -> "KnowledgeBase":
         """Load sutras from a JSON file."""
         file_path = Path(path)
+        file_paths = (
+            tuple(sorted(file_path.parent.glob("*.json")))
+            if file_path == DEFAULT_SUTRAS_PATH
+            else (file_path,)
+        )
+        payloads = [cls._load_payload(current_path) for current_path in file_paths]
+        records = [
+            record
+            for payload, current_path in zip(payloads, file_paths)
+            for record in cls._records_from_payload(payload, current_path)
+        ]
+        if not records:
+            raise KnowledgeValidationError("Knowledge document contains no sutras")
+        sutras = tuple(
+            cls._sutra_from_record(record, index)
+            for index, record in enumerate(records)
+        )
+        return cls(sutras)
+
+    @staticmethod
+    def _load_payload(file_path: Path) -> Any:
         try:
             with file_path.open(encoding="utf-8") as file:
-                payload = json.load(file)
+                return json.load(file)
         except FileNotFoundError as error:
             raise KnowledgeFileError(
                 f"Knowledge file was not found: {file_path}"
@@ -69,13 +90,6 @@ class KnowledgeBase:
                 f"Knowledge file contains invalid JSON at line {error.lineno}, "
                 f"column {error.colno}: {file_path}"
             ) from error
-
-        records = cls._records_from_payload(payload, file_path)
-        sutras = tuple(
-            cls._sutra_from_record(record, index)
-            for index, record in enumerate(records)
-        )
-        return cls(sutras)
 
     @staticmethod
     def _records_from_payload(payload: Any, file_path: Path) -> list[Mapping[str, Any]]:

@@ -4,7 +4,7 @@ from decoder import SanskritInterpreter, SutraDecoder
 from explanation import Explanation, ExplanationGenerator
 from knowledge import KnowledgeBase
 from reasoning import MathematicalInterpreter
-from solvers import NikhilamSolver
+from solvers import NikhilamSolver, UrdhvaTiryagbhyamSolver
 
 
 @pytest.fixture
@@ -136,3 +136,21 @@ def test_explanation_remains_consistent_with_solution(generator_inputs) -> None:
     assert explanation.steps[3].computed_value == solution.steps[3].computed_value
     assert explanation.steps[4].computed_value == solution.right_component
     assert explanation.verification["verified"] == solution.verification.verified
+
+
+def test_urdhva_explanation_uses_solver_trace() -> None:
+    knowledge_base = KnowledgeBase.load()
+    decoded = SutraDecoder(knowledge_base).decode("S03")
+    sanskrit = SanskritInterpreter().interpret(decoded)
+    mathematics = MathematicalInterpreter().interpret(decoded)
+    solution = UrdhvaTiryagbhyamSolver(mathematics).solve(652, 43)
+
+    explanation = ExplanationGenerator().generate(sanskrit, mathematics, solution)
+
+    assert explanation.sutra["name"] == "Ūrdhva-Tiryagbhyām"
+    assert explanation.sutra["literal_meaning"] == "vertically and cross-wise"
+    assert explanation.steps[0].computed_value == ("652", "043")
+    assert explanation.steps[1].computed_value == solution.steps[1].computed_value
+    assert explanation.steps[3].computed_value == solution.carries
+    assert explanation.final_answer == solution.result == 28036
+    assert explanation.verification["verified"] is True

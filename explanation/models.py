@@ -25,5 +25,5 @@ class Explanation:
     applicability: Mapping[str, Any]
     principle: Mapping[str, Any]
     steps: tuple[ExplanationStep, ...]
-    final_answer: int
+    final_answer: Any
     verification: Mapping[str, Any]

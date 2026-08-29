@@ -1,0 +1,63 @@
+{
+  "sutra_id": "S04",
+  "name": "Parāvartya Yojayet",
+  "sanskrit": "परावर्त्य योजयेत्",
+  "transliteration": "Parāvartya Yojayet",
+  "translation": "Transpose and apply.",
+  "source": {
+    "source_id": "SRC001",
+    "title": "Vedic Mathematics",
+    "author": "Swami Bharati Krishna Tirtha",
+    "edition": "1965",
+    "primary_source": true,
+    "source_status": "Source-grounded method record; exact page references for this initial implementation are not established in project metadata."
+  },
+  "implementation_method_number": 3,
+  "sutra_number": 4,
+  "linguistic_interpretation": {
+    "word_breakdown": [
+      {
+        "part": "Parāvartya Yojayet",
+        "sanskrit": "परावर्त्य योजयेत्",
+        "meaning": "Transpose and apply."
+      }
+    ],
+    "overall_meaning": "Transpose and apply.",
+    "source_status": "The supplied source meaning is represented as a whole-phrase interpretation; no separate word-by-word gloss is asserted."
+  },
+  "mathematical_interpretation": {
+    "principle": "Transpose the non-leading divisor components and apply them successively in numerical division.",
+    "interpretation": "The successive coefficient calculation and decimal normalization are an algorithmic interpretation of the source-grounded transposition principle.",
+    "source_status": "Source-derived principle and algorithmic interpretation are kept distinct."
+  },
+  "operation": {
+    "primary": "division",
+    "supported_mvp": true
+  },
+  "applicability": {
+    "primary": "Numerical division for supported divisors whose leading digit is 1.",
+    "good_cases": ["Divisors such as 112", "Integer quotient and remainder calculation"],
+    "limitation": "This initial implementation does not claim universal division support."
+  },
+  "multiplication_cases": {},
+  "worked_examples": [
+    {"expression": "1234 / 112 = 11 remainder 2", "status": "mathematically_verified"},
+    {"expression": "1241 / 112 = 11 remainder 9", "status": "mathematically_verified"}
+  ],
+  "limitations": {
+    "known_from_source": ["This implementation covers numerical division only.", "Polynomial division is not implemented.", "The initial supported divisor form requires a leading digit of 1."],
+    "not_established": ["The exact source page reference for the initial numerical procedure is not encoded in the current project metadata."]
+  },
+  "core_algorithm": {
+    "algorithm_identifier": "paravartya_yojayet_numerical_division",
+    "steps": ["Identify the divisor", "Transpose the non-leading divisor coefficients", "Calculate successive quotient coefficients", "Normalize quotient digits and correct the remainder", "Verify dividend = divisor x quotient + remainder"]
+  },
+  "algebraic_basis": {
+    "identity": "Synthetic division with transposed non-leading coefficients",
+    "status": "algorithmic_interpretation"
+  },
+  "verification": {
+    "required": true,
+    "method": "independent_integer_division_identity"
+  }
+}
