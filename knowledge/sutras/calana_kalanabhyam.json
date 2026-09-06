@@ -1,0 +1,125 @@
+{
+  "sutra_id": "S10",
+  "name": "Calana-Kalanābhyām",
+  "sanskrit": "चलनकलनाभ्याम्",
+  "transliteration": "Calana-Kalanābhyām",
+  "translation": "",
+  "source": {
+    "source_id": "SRC001",
+    "title": "Vedic Mathematics",
+    "author": "Swami Bharati Krishna Tirtha",
+    "edition": "1965",
+    "primary_source": true,
+    "chapter": "Chapter XXII — Factorisation and Differential Calculus",
+    "pages": [182, 183],
+    "additional_references": [
+      "Chapter XVII — Quadratic Equations, pages 166–167",
+      "Algebra specimens, page 23"
+    ]
+  },
+  "implementation_method_number": 9,
+  "sutra_number": 9,
+  "description": {
+    "summary": "A source-grounded successive-differentiation procedure for detecting repeated factors.",
+    "mathematical_focus": "Using successive differentials to identify factors repeated in a polynomial.",
+    "primary_mvp_operation": "successive_differentiation_repeated_factor_detection",
+    "source_status": "The source associates Calana-kalana with Differential Calculus and explicitly demonstrates repeated-factor detection in Chapter XXII."
+  },
+  "linguistic_interpretation": {
+    "word_breakdown": [],
+    "overall_meaning": "",
+    "source_status": "The 1965 source does not provide a separate literal English translation in the inspected material."
+  },
+  "mathematical_interpretation": {
+    "principle": "Compute successive differentials, identify a factor common to the polynomial and its first differential, and test its persistence through later differentials to establish repetition.",
+    "interpretation": "The first implementation covers only exact cubic polynomials and repeated linear factors established by the successive-differential trace.",
+    "source_status": "The successive-differential relationship and repeated-factor examples are source-supported; the cubic-only boundary is an implementation restriction."
+  },
+  "operation": {
+    "primary": "successive_differentiation_repeated_factor_detection",
+    "related_concept": "Differential Calculus",
+    "supported_mvp": true
+  },
+  "applicability": {
+    "primary": "An exact univariate cubic with integer coefficients whose repeated linear factor can be established through the original polynomial and successive differentials.",
+    "good_cases": [
+      "x^3 - 4x^2 + 5x - 2 = (x - 1)^2(x - 2)"
+    ],
+    "required_conditions": [
+      "The input has exactly four integer coefficients for a cubic.",
+      "The first formal derivative is computed exactly.",
+      "A candidate linear factor is identified from the first differential and confirmed in the original polynomial.",
+      "Persistence through successive differentials establishes the multiplicity.",
+      "Exact multiplication reconstructs the original polynomial."
+    ],
+    "rejection_conditions": [
+      "The input is not an exact univariate cubic.",
+      "No candidate repeated factor is established by the derivative procedure.",
+      "The candidate factor cannot be represented exactly.",
+      "Exact reconstruction verification fails."
+    ]
+  },
+  "multiplication_cases": {},
+  "core_algorithm": {
+    "step_1": {
+      "name": "Represent the polynomial",
+      "description": "Represent the input as an exact cubic with integer coefficients."
+    },
+    "step_2": {
+      "name": "Compute the first differential",
+      "description": "Differentiate the cubic formally."
+    },
+    "step_3": {
+      "name": "Analyse the first differential",
+      "description": "Use the exact linear-factor structure of the first differential to obtain candidate factors."
+    },
+    "step_4": {
+      "name": "Confirm the candidate",
+      "description": "Keep only a candidate that is also a factor of the original polynomial."
+    },
+    "step_5": {
+      "name": "Continue successive differentiation",
+      "description": "Compute later differentials and test whether the candidate persists."
+    },
+    "step_6": {
+      "name": "Determine multiplicity",
+      "description": "The persistence pattern determines the repeated-factor multiplicity in the supported MVP."
+    },
+    "step_7": {
+      "name": "Verify reconstruction",
+      "description": "Multiply the repeated factor and residual factor exactly and compare with the input."
+    }
+  },
+  "algebraic_basis": {
+    "identity": "A repeated factor persists in the polynomial and the relevant successive differentials.",
+    "purpose": "Make the repeated-factor detection procedure visible without using generic factorisation or gcd computation."
+  },
+  "worked_examples": [
+    {
+      "expression": "x^3 - 4x^2 + 5x - 2",
+      "result": "(x - 1)^2(x - 2)",
+      "status": "source_example",
+      "source_chapter": "Chapter XXII — Factorisation and Differential Calculus",
+      "source_pages": [182, 183]
+    }
+  ],
+  "limitations": {
+    "known_from_source": [
+      "The source connects Calana-kalana with Differential Calculus.",
+      "The source demonstrates successive differentiation for detection of repeated factors.",
+      "The source gives the primary cubic example used by this implementation."
+    ],
+    "implementation_restrictions": [
+      "This MVP supports only exact univariate cubics with integer coefficients.",
+      "This MVP detects repeated linear factors only.",
+      "Quadratic differential solving, degree-four and degree-five examples, generic factorisation, and other calculus applications are not implemented."
+    ],
+    "not_established": [
+      "No separate literal English translation is stored because the inspected source does not provide one."
+    ]
+  },
+  "verification": {
+    "required": true,
+    "method": "exact_polynomial_multiplication_of_repeated_factor_and_residual_factor"
+  }
+}

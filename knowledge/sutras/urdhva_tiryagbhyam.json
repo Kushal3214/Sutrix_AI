@@ -1,0 +1,76 @@
+{
+  "sutra_id": "S03",
+  "name": "Ūrdhva-Tiryagbhyām",
+  "sanskrit": "ऊर्ध्वतिर्यग्भ्याम्",
+  "transliteration": "Ūrdhva-tiryagbhyām",
+  "translation": "vertically and cross-wise",
+  "source": {
+    "source_id": "SRC001",
+    "title": "Vedic Mathematics",
+    "author": "Swami Bharati Krishna Tirtha",
+    "edition": "1965",
+    "primary_source": true,
+    "printed_pages": [1, 41, 42, 43, 45, 46]
+  },
+  "linguistic_interpretation": {
+    "word_breakdown": [
+      {
+        "part": "Ūrdhva-tiryagbhyām",
+        "sanskrit": "ऊर्ध्वतिर्यग्भ्याम्",
+        "meaning": "vertically and cross-wise"
+      }
+    ],
+    "overall_meaning": "vertically and cross-wise",
+    "source_status": "The source meaning is represented as a whole-phrase interpretation; no separate word-by-word gloss is asserted."
+  },
+  "mathematical_interpretation": {
+    "principle": "Use vertical and cross-wise digit products for general decimal multiplication.",
+    "interpretation": "This is an algorithmic interpretation derived from the source's worked examples and algebraic demonstrations.",
+    "source_pages": [41, 42, 43, 45, 46]
+  },
+  "operation": {
+    "primary": "multiplication",
+    "supported_mvp": true
+  },
+  "applicability": {
+    "primary": "General decimal integer multiplication using vertical and cross-wise products.",
+    "good_cases": ["Equal or unequal digit lengths", "Operands aligned by place value"]
+  },
+  "multiplication_cases": {},
+  "worked_examples": [
+    {"expression": "12 x 11 = 132", "source_pages": [41]},
+    {"expression": "652 x 43 = 28036", "source_pages": [45, 46]},
+    {
+      "expression": "87265 x 32117",
+      "source_pages": [43],
+      "source_research_reported_result": 280269005,
+      "independently_verified_result": 2802690005,
+      "status": "source_research_value_inconsistent_with_arithmetic"
+    }
+  ],
+  "limitations": {
+    "known_from_source": ["This implementation covers arithmetic multiplication only.", "Polynomial multiplication and vinculum are not implemented."],
+    "not_established": ["No word-by-word Sanskrit gloss is established from the reviewed pages."]
+  },
+  "core_algorithm": {
+    "algorithm_identifier": "urdhva_tiryagbhyam_multiplication",
+    "steps": ["Align digit positions", "Generate vertical and cross-wise products", "Sum products by output position", "Propagate carries", "Construct the final integer"]
+  },
+  "algebraic_basis": {
+    "identity": "(ax+b)(cx+d) = acx^2 + x(ad+bc) + bd",
+    "status": "algorithmic_interpretation",
+    "source_pages": [41, 42]
+  },
+  "implementation_rules": {
+    "knowledge_only": true,
+    "do_not_execute_json": true,
+    "algorithm_identifier": "urdhva_tiryagbhyam_multiplication",
+    "computation_must_be_deterministic": true,
+    "verification_required": true,
+    "explanation_must_use_structured_trace": true
+  },
+  "verification": {
+    "required": true,
+    "method": "independent_integer_multiplication"
+  }
+}

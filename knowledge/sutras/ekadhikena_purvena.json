@@ -1,0 +1,119 @@
+{
+  "sutra_id": "S05",
+  "name": "Ekādhikena Pūrveṇa",
+  "sanskrit": "एकाधिकेन पूर्वेण",
+  "transliteration": "Ekādhikena Pūrveṇa",
+  "translation": "By one more than the previous one.",
+  "source": {
+    "source_id": "SRC001",
+    "title": "Vedic Mathematics",
+    "author": "Swami Bharati Krishna Tirtha",
+    "edition": "1965",
+    "primary_source": true,
+    "source_status": "Source-grounded method record for the implemented ending-in-5 squaring procedure."
+  },
+  "status": "knowledge_stage",
+  "implementation_method_number": 4,
+  "sutra_number": null,
+  "description": {
+    "summary": "A one-more-than-the-previous-one rule used here for squaring numbers ending in 5.",
+    "mathematical_focus": "Squaring a decimal integer whose final digit is 5.",
+    "primary_mvp_operation": "squaring"
+  },
+  "linguistic_interpretation": {
+    "word_breakdown": [
+      {
+        "part": "Ekādhikena",
+        "sanskrit": "एकाधिकेन",
+        "meaning": "by one more than"
+      },
+      {
+        "part": "Pūrveṇa",
+        "sanskrit": "पूर्वेण",
+        "meaning": "the previous one"
+      }
+    ],
+    "overall_meaning": "By one more than the previous one.",
+    "source_status": "The supplied meaning is represented directly; the implementation scope is limited to squaring numbers ending in 5."
+  },
+  "mathematical_interpretation": {
+    "principle": "For n = 10a + 5, multiply the part before the final 5 by one more than itself and append 25.",
+    "core_identity": "(10a + 5)^2 = 100a(a + 1) + 25",
+    "interpretation": "The previous part a and a + 1 produce the leading part of the square, while the final two digits are 25.",
+    "source_status": "algorithmic_interpretation",
+    "source_page": null
+  },
+  "operation": {
+    "primary": "squaring",
+    "related_concept": "decimal ending in 5",
+    "supported_mvp": true
+  },
+  "applicability": {
+    "primary": "Squaring a non-negative integer ending in digit 5.",
+    "required_operation": "squaring",
+    "required_final_digit": 5,
+    "good_cases": [
+      "15 squared",
+      "25 squared",
+      "105 squared",
+      "125 squared"
+    ],
+    "rejection_conditions": [
+      "The requested operation is not squaring.",
+      "The input number does not end in digit 5.",
+      "The input is not a non-negative integer."
+    ]
+  },
+  "multiplication_cases": {},
+  "core_algorithm": {
+    "step_1": {
+      "name": "Identify the input",
+      "description": "Use the number n that is to be squared."
+    },
+    "step_2": {
+      "name": "Extract previous part",
+      "formula": "a = (n - 5) / 10"
+    },
+    "step_3": {
+      "name": "Add one",
+      "formula": "a + 1"
+    },
+    "step_4": {
+      "name": "Multiply previous part and one more",
+      "formula": "a × (a + 1)"
+    },
+    "step_5": {
+      "name": "Append 25",
+      "description": "Place 25 after the product, multiplying the product by 100 before addition."
+    },
+    "step_6": {
+      "name": "Combine",
+      "formula": "n² = 100a(a + 1) + 25"
+    }
+  },
+  "base_selection": {
+    "base": 10,
+    "description": "The final digit 5 is separated from the preceding decimal part.",
+    "supported_bases": [10]
+  },
+  "deviation_model": {},
+  "algebraic_basis": {
+    "identity": "(10a + 5)^2 = 100a(a + 1) + 25",
+    "purpose": "Explains why the product a × (a + 1) becomes the leading part and 25 is appended."
+  },
+  "worked_examples": [
+    { "expression": "15² = 225", "status": "implementation_example" },
+    { "expression": "25² = 625", "status": "implementation_example" },
+    { "expression": "35² = 1225", "status": "implementation_example" },
+    { "expression": "105² = 11025", "status": "implementation_example" },
+    { "expression": "125² = 15625", "status": "implementation_example" }
+  ],
+  "limitations": {
+    "known_from_source": [
+      "This implementation covers only squaring numbers ending in 5.",
+      "The related sub-corollary is not implemented.",
+      "Inputs that do not end in 5 are rejected as non-applicable."
+    ],
+    "not_established": []
+  }
+}

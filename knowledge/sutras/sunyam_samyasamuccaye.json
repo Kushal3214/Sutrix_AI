@@ -1,0 +1,124 @@
+{
+  "sutra_id": "S06",
+  "name": "Śūnyam Sāmyasamuccaye",
+  "sanskrit": "शून्यं साम्यसमुच्चये",
+  "transliteration": "Śūnyam Sāmyasamuccaye",
+  "translation": "If the Samuccaya is the same, it is zero.",
+  "source": {
+    "source_id": "SRC001",
+    "title": "Vedic Mathematics",
+    "author": "Swami Bharati Krishna Tirtha",
+    "edition": "1965",
+    "primary_source": true,
+    "chapter": "Chapter XII — Simple Equations (by Śūnyam Sāmyasamuccaye etc.)",
+    "pages": [107]
+  },
+  "implementation_method_number": 5,
+  "sutra_number": 5,
+  "description": {
+    "summary": "A special equation-solving rule. This first implementation covers the source's common-linear-factor application.",
+    "mathematical_focus": "Solving A(x + p) = B(x + p) when the shared factor is the same and the outer coefficients differ.",
+    "primary_mvp_operation": "linear_equation"
+  },
+  "linguistic_interpretation": {
+    "word_breakdown": [
+      {
+        "part": "Śūnyam",
+        "sanskrit": "शून्यं",
+        "meaning": "zero"
+      },
+      {
+        "part": "Sāmyasamuccaye",
+        "sanskrit": "साम्यसमुच्चये",
+        "meaning": "when the Samuccaya is the same"
+      }
+    ],
+    "overall_meaning": "If the Samuccaya is the same, it is zero.",
+    "source_status": "The source defines Samuccaya in several contexts. This implementation uses only its first, common-factor application."
+  },
+  "mathematical_interpretation": {
+    "principle": "When A(x + p) = B(x + p) and A and B are distinct, the shared factor x + p must be zero.",
+    "core_identity": "(A - B)(x + p) = 0, with A ≠ B, therefore x + p = 0.",
+    "interpretation": "The matching common factor is the Samuccaya in this supported application. Setting it to zero gives x = -p.",
+    "source_page": 107
+  },
+  "operation": {
+    "primary": "linear_equation",
+    "related_concept": "common linear factor",
+    "supported_mvp": true
+  },
+  "applicability": {
+    "primary": "Equations in the supported form A(x + p) = B(x + q), where p = q and A ≠ B.",
+    "good_cases": [
+      "9(x + 1) = 7(x + 1)",
+      "15x = 9x",
+      "Any supported equation with the same non-constant linear factor on both sides"
+    ],
+    "required_conditions": [
+      "Both outer coefficients are non-zero integers.",
+      "The two linear factors are identical.",
+      "The outer coefficients are different so the equation has a unique root."
+    ],
+    "rejection_conditions": [
+      "The linear factors differ.",
+      "Both sides are identical because the outer coefficients are equal.",
+      "Either outer coefficient is zero."
+    ]
+  },
+  "multiplication_cases": {},
+  "core_algorithm": {
+    "step_1": {
+      "name": "Identify the equation",
+      "description": "Represent the supported input as A(x + p) = B(x + q)."
+    },
+    "step_2": {
+      "name": "Check the common factor",
+      "description": "Confirm p = q, so the two linear factors are the same."
+    },
+    "step_3": {
+      "name": "Apply the sutra",
+      "description": "When the common factor is the same and A ≠ B, set that factor to zero."
+    },
+    "step_4": {
+      "name": "Solve",
+      "formula": "x + p = 0, therefore x = -p"
+    },
+    "step_5": {
+      "name": "Verify",
+      "description": "Substitute the candidate root into both original sides."
+    }
+  },
+  "base_selection": {},
+  "deviation_model": {},
+  "algebraic_basis": {
+    "identity": "(A - B)(x + p) = 0",
+    "purpose": "Shows why a common factor must be zero when the outer coefficients are distinct."
+  },
+  "worked_examples": [
+    {
+      "expression": "9(x + 1) = 7(x + 1)",
+      "result": "x = -1",
+      "source_page": 107,
+      "status": "source_example"
+    },
+    {
+      "expression": "12x + 3x = 4x + 5x",
+      "result": "x = 0",
+      "source_page": 107,
+      "status": "source_example"
+    }
+  ],
+  "limitations": {
+    "known_from_source": [
+      "The source presents several meanings and applications of Samuccaya.",
+      "This implementation covers only the first application: a common linear factor."
+    ],
+    "not_established": [
+      "The second, third, fourth, and quadratic applications described in the source are not implemented."
+    ]
+  },
+  "verification": {
+    "required": true,
+    "method": "independent_substitution_into_both_equation_sides"
+  }
+}

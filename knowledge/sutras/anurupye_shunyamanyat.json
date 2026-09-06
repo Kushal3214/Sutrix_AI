@@ -1,0 +1,138 @@
+{
+  "sutra_id": "S07",
+  "name": "Anurupye Shunyamanyat",
+  "sanskrit": "अनुरूप्ये शून्यमन्यत्",
+  "transliteration": "Anurupye Shunyamanyat",
+  "translation": "If one is in ratio, the other is zero.",
+  "source": {
+    "source_id": "SRC001",
+    "title": "Vedic Mathematics",
+    "author": "Swami Bharati Krishna Tirtha",
+    "edition": "1965",
+    "primary_source": true,
+    "source_status": "Source identified; exact chapter and page citation needs verification from the project reference material."
+  },
+  "implementation_method_number": 6,
+  "sutra_number": 6,
+  "description": {
+    "summary": "A restricted simultaneous-equation rule using proportional x-coefficients and constants.",
+    "mathematical_focus": "Solving ax + by = c and dx + ey = f when af = cd, so y = 0.",
+    "primary_mvp_operation": "simultaneous_linear_equations"
+  },
+  "linguistic_interpretation": {
+    "word_breakdown": [
+      {
+        "part": "Anurupye",
+        "sanskrit": "अनुरूप्ये",
+        "meaning": "in proportion"
+      },
+      {
+        "part": "Shunyamanyat",
+        "sanskrit": "शून्यमन्यत्",
+        "meaning": "the other is zero"
+      }
+    ],
+    "overall_meaning": "If one is in ratio, the other is zero.",
+    "source_status": "The implementation uses only the approved proportional x-coefficients and constants orientation."
+  },
+  "mathematical_interpretation": {
+    "principle": "When the x-coefficients and constants are proportional but the equations are not fully proportional, the remaining variable y is zero.",
+    "core_identity": "af = cd and bd != ea, therefore y = 0.",
+    "interpretation": "After setting y to zero, the first equation gives x = c / a.",
+    "source_status": "Source-derived rule represented algorithmically; exact page citation needs verification."
+  },
+  "operation": {
+    "primary": "simultaneous_linear_equations",
+    "related_concept": "proportional coefficients",
+    "supported_mvp": true
+  },
+  "applicability": {
+    "primary": "Two equations ax + by = c and dx + ey = f with proportional x-coefficients and constants, af = cd, but not fully proportional.",
+    "good_cases": [
+      "2x + 3y = 10 and 4x + 5y = 20",
+      "3x + 2y = 12 and 6x + 5y = 24",
+      "5x + 4y = 15 and 10x + 7y = 30"
+    ],
+    "required_conditions": [
+      "Both equations contain exactly x and y.",
+      "All six coefficients and constants are integers.",
+      "a and d are non-zero.",
+      "a * f equals c * d using exact integer arithmetic.",
+      "b * d differs from e * a.",
+      "c / a is an integer.",
+      "Only the orientation that derives y = 0 is supported."
+    ],
+    "rejection_conditions": [
+      "The equations are fully proportional.",
+      "The x-coefficients and constants are not proportional.",
+      "c / a is not an integer.",
+      "a or d is zero.",
+      "The alternate orientation would derive x = 0.",
+      "Inputs are missing or non-integer."
+    ]
+  },
+  "multiplication_cases": {},
+  "core_algorithm": {
+    "step_1": {
+      "name": "Identify the equations",
+      "description": "Represent the input as ax + by = c and dx + ey = f."
+    },
+    "step_2": {
+      "name": "Compare the proportional terms",
+      "description": "Check af = cd with exact integer arithmetic."
+    },
+    "step_3": {
+      "name": "Apply Anurupye Shunyamanyat",
+      "description": "Because the equations are not fully proportional, set the remaining variable y to zero."
+    },
+    "step_4": {
+      "name": "Substitute y = 0",
+      "description": "Reduce the first equation to ax = c."
+    },
+    "step_5": {
+      "name": "Solve x",
+      "formula": "x = c / a"
+    },
+    "step_6": {
+      "name": "Verify",
+      "description": "Substitute both x and y into both original equations."
+    }
+  },
+  "base_selection": {},
+  "deviation_model": {},
+  "algebraic_basis": {
+    "identity": "af = cd and bd != ea",
+    "purpose": "The proportional x-coefficients and constants cancel the x contribution, forcing y to zero when the determinant is non-zero."
+  },
+  "worked_examples": [
+    {
+      "expression": "2x + 3y = 10; 4x + 5y = 20",
+      "result": "x = 5, y = 0",
+      "status": "approved_scope_example"
+    },
+    {
+      "expression": "3x + 2y = 12; 6x + 5y = 24",
+      "result": "x = 4, y = 0",
+      "status": "approved_scope_example"
+    },
+    {
+      "expression": "5x + 4y = 15; 10x + 7y = 30",
+      "result": "x = 3, y = 0",
+      "status": "approved_scope_example"
+    }
+  ],
+  "limitations": {
+    "known_from_source": [
+      "This implementation covers only the approved simultaneous-equation orientation.",
+      "The alternate orientation deriving x = 0 is not implemented."
+    ],
+    "not_established": [
+      "Exact chapter and page citation for this S07 record needs verification from the project reference material.",
+      "Other applications of Anurupye Shunyamanyat are not implemented."
+    ]
+  },
+  "verification": {
+    "required": true,
+    "method": "independent_substitution_into_both_original_equations"
+  }
+}

@@ -1,0 +1,135 @@
+{
+  "sutra_id": "S09",
+  "name": "Pūrṇāpūrṇābhyām",
+  "sanskrit": "पूर्णापूर्णाभ्याम्",
+  "transliteration": "Pūrṇāpūrṇābhyām",
+  "translation": "By the completion or non-completion.",
+  "source": {
+    "source_id": "SRC001",
+    "title": "Vedic Mathematics",
+    "author": "Swami Bharati Krishna Tirtha",
+    "edition": "1965",
+    "primary_source": true,
+    "chapter": "Chapter XVIII — Cubic Equations",
+    "chapter_start_page": 168
+  },
+  "implementation_method_number": 8,
+  "sutra_number": 8,
+  "description": {
+    "summary": "A completed-cube and substitution application for a narrow class of monic cubic equations.",
+    "mathematical_focus": "Transforming a monic cubic into y^3 = ky by completing a cube and shifting the variable.",
+    "primary_mvp_operation": "cubic_completion"
+  },
+  "linguistic_interpretation": {
+    "word_breakdown": [
+      {
+        "part": "Pūrṇa",
+        "sanskrit": "पूर्ण",
+        "meaning": "complete"
+      },
+      {
+        "part": "Apūrṇa",
+        "sanskrit": "अपूर्ण",
+        "meaning": "incomplete or non-complete"
+      }
+    ],
+    "overall_meaning": "By the completion or non-completion.",
+    "source_status": "The 1965 source introduces completion or non-completion of powers in its cubic-equation material."
+  },
+  "mathematical_interpretation": {
+    "principle": "Complete the cube, shift y = x - h, reduce the approved cubic to y^3 = ky, factor, and convert all roots back to x.",
+    "core_identity": "(x - h)^3 = x^3 - 3hx^2 + 3h^2x - h^3.",
+    "interpretation": "For the approved monic cubic pattern, completion of the cube exposes a factored transformed equation without using a generic cubic solver.",
+    "source_status": "The completed-cube transformation and substitution are source-supported; the exact first MVP boundary is an explicit implementation restriction."
+  },
+  "operation": {
+    "primary": "cubic_completion",
+    "related_concept": "completion of powers and substitution",
+    "supported_mvp": true
+  },
+  "applicability": {
+    "primary": "Monic integer cubics x^3 + Ax^2 + Bx + C = 0 that reduce, after h = -A / 3 and y = x - h, exactly to y^3 = ky.",
+    "good_cases": [
+      "x^3 - 6x^2 + 11x - 6 = 0",
+      "x^3 - 3x^2 + 2x = 0",
+      "x^3 - 9x^2 + 26x - 24 = 0",
+      "x^3 - 6x^2 + 8x = 0"
+    ],
+    "required_conditions": [
+      "A, B, and C are integers.",
+      "h = -A / 3 is an integer.",
+      "The completed-cube residual constant is zero.",
+      "k = 3h^2 - B is a non-negative integer perfect square.",
+      "All transformed and converted roots are integers.",
+      "Every returned root independently satisfies the original cubic."
+    ],
+    "rejection_conditions": [
+      "The cubic is not monic.",
+      "h is not an integer.",
+      "The completed-cube reduction has a residual constant.",
+      "k is negative or not a perfect square.",
+      "The roots are not all integers.",
+      "Inputs are missing or non-integer."
+    ]
+  },
+  "multiplication_cases": {},
+  "core_algorithm": {
+    "step_1": {
+      "name": "Identify the original equation",
+      "description": "Represent the input as x^3 + Ax^2 + Bx + C = 0."
+    },
+    "step_2": {
+      "name": "Identify the completion shift",
+      "formula": "h = -A / 3"
+    },
+    "step_3": {
+      "name": "Complete the cube",
+      "formula": "(x - h)^3 = x^3 - 3hx^2 + 3h^2x - h^3"
+    },
+    "step_4": {
+      "name": "Rearrange and reduce",
+      "description": "Use the completed cube to obtain (x - h)^3 = k(x - h)."
+    },
+    "step_5": {
+      "name": "Substitute",
+      "formula": "y = x - h, therefore y^3 = ky"
+    },
+    "step_6": {
+      "name": "Factor and solve",
+      "formula": "y(y^2 - k) = 0"
+    },
+    "step_7": {
+      "name": "Convert and verify",
+      "description": "Convert each y root to x = y + h and verify every root in the original cubic."
+    }
+  },
+  "base_selection": {},
+  "deviation_model": {},
+  "algebraic_basis": {
+    "identity": "y^3 = ky, therefore y(y^2 - k) = 0",
+    "purpose": "Completion of the cube and the shift y = x - h expose the approved factorization."
+  },
+  "worked_examples": [
+    {
+      "expression": "x^3 - 6x^2 + 11x - 6 = 0",
+      "result": "x = 1, 2, 3",
+      "status": "source_example",
+      "source_chapter": "Chapter XVIII — Cubic Equations"
+    }
+  ],
+  "limitations": {
+    "known_from_source": [
+      "The source discusses completion or non-completion of square, cube, fourth power, and higher powers.",
+      "This implementation covers only the approved completed-cube cubic pattern.",
+      "Generic cubic solving is not implemented."
+    ],
+    "not_established": [
+      "Other source applications of Pūrṇāpūrṇābhyām are not implemented.",
+      "The exact printed page of the numerical worked example is not separately established beyond the chapter beginning at page 168."
+    ]
+  },
+  "verification": {
+    "required": true,
+    "method": "independent_evaluation_of_every_returned_root_in_original_cubic"
+  }
+}

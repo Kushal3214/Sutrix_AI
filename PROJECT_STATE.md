@@ -1,0 +1,38 @@
+## Current State
+
+- Nikhilam knowledge JSON exists at `knowledge/sutras/nikhilam.json`.
+- Knowledge model and loader have been implemented.
+- Knowledge loading tests pass.
+- Nikhilam interpretation decoder has been implemented.
+- Decoder tests pass.
+- Sanskrit interpretation layer implemented.
+- Phrase/segment decoding tests pass.
+- Mathematical interpretation layer implemented.
+- Mathematical interpretation tests pass.
+- Nikhilam numerical solver implemented.
+- Supported bases: 10, 100, and 1000.
+- Supported operand cases include below-base, above-base, mixed-sign, and zero-deviation multiplication.
+- Structured solution trace implemented.
+- Independent verification implemented.
+- Numerical solver tests pass.
+- Reasoning/Explanation layer implemented.
+- Structured explanation trace implemented.
+- Explanation consumes the solver output.
+- Explanation does not perform independent calculation.
+- Single-page Streamlit frontend implemented.
+- Frontend consumes the existing solver and explanation pipeline.
+- Frontend tests pass.
+- Ekādhikena Pūrveṇa knowledge record and decoder integration implemented.
+- Ekādhikena Pūrveṇa ending-in-5 squaring solver implemented with applicability validation.
+- Ekādhikena Pūrveṇa structured reasoning trace and independent verification implemented.
+- Ekādhikena Pūrveṇa tests pass.
+- Śūnyam Sāmyasamuccaye knowledge record implemented for the first source-supported common-factor equation application.
+- Śūnyam Sāmyasamuccaye supports strict solving of A(x + p) = B(x + p) with distinct non-zero integer coefficients.
+- Śūnyam Sāmyasamuccaye structured reasoning trace, explanation integration, and independent substitution verification implemented.
+- Śūnyam Sāmyasamuccaye is integrated into the main pipeline with four-value equation input handling.
+- Śūnyam Sāmyasamuccaye tests pass, including valid cases, applicability rejection, trace validation, verification, and integration.
+- Anurupye Shunyamanyat knowledge record implemented for the approved proportional-coefficient simultaneous-equation application.
+- Anurupye Shunyamanyat supports exact integer validation of af = cd, rejects fully proportional systems and the alternate orientation, and requires integer c / a.
+- Anurupye Shunyamanyat structured reasoning trace, explanation integration, and independent verification of both equations implemented.
+- Anurupye Shunyamanyat is integrated into the main pipeline with six-value equation input handling.
+- Anurupye Shunyamanyat tests pass, including valid cases, applicability rejection, trace validation, verification, explanation, and integration.

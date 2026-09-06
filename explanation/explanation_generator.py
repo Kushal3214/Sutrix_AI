@@ -1,0 +1,352 @@
+"""Generate explanations from interpretation and solver output."""
+
+from typing import Any, Mapping
+
+from decoder import SanskritInterpretation
+from models import Solution
+from reasoning import MathematicalInterpretation
+
+from .models import Explanation, ExplanationStep
+
+
+class ExplanationGenerator:
+    """Translate existing structured outputs into a human-readable explanation."""
+
+    def generate(
+        self,
+        sanskrit: SanskritInterpretation,
+        mathematics: MathematicalInterpretation,
+        solution: Solution,
+    ) -> Explanation:
+        """Generate an explanation without performing any mathematical calculation."""
+        if solution.sutra_id != mathematics.sutra_id:
+            raise ValueError("Solution and mathematical interpretation must share a sutra ID")
+
+        steps = tuple(
+            self._explain_step(step, solution, mathematics)
+            for step in solution.steps
+        )
+        return Explanation(
+            sutra={
+                "id": solution.sutra_id,
+                "name": sanskrit.sutra,
+                "sanskrit": sanskrit.sanskrit,
+                "transliteration": sanskrit.transliteration,
+                "literal_meaning": sanskrit.translation,
+                "status": "source_supported",
+            },
+            applicability={
+                "statements": mathematics.applicability,
+                "explanation": self._applicability_explanation(solution, mathematics),
+                "status": "source_supported",
+            },
+            principle={
+                "text": mathematics.principle,
+                "status": mathematics.statement_statuses.get(
+                    "principle", "source_supported"
+                ),
+            },
+            steps=steps,
+            final_answer=(
+                {"quotient": solution.quotient, "remainder": solution.remainder}
+                if solution.operation == "division"
+                else {"x": solution.result, "y": solution.secondary_result}
+                if solution.operation == "simultaneous_linear_equations"
+                else {"roots": solution.roots}
+                if solution.operation == "cubic_completion"
+                else {
+                    "repeated_factor": solution.repeated_factor_display,
+                    "multiplicity": solution.factor_multiplicity,
+                    "residual_factor": solution.residual_factor_display,
+                }
+                if solution.operation == "successive_differentiation_repeated_factor_detection"
+                else solution.result
+            ),
+            verification={
+                "verified": solution.verification.verified,
+                "expression": solution.verification.verification_expression,
+                "result": solution.verification.verification_result,
+                "status": "calculation",
+            },
+        )
+
+    def _explain_step(
+        self,
+        step: Any,
+        solution: Solution,
+        mathematics: MathematicalInterpretation,
+    ) -> ExplanationStep:
+        explanation = self._step_explanation(step.operation, solution, mathematics)
+        return ExplanationStep(
+            step_number=step.number,
+            title=self._step_title(step.operation, step.name),
+            operation=step.operation,
+            expression=self._step_expression(step, solution),
+            computed_value=step.computed_value,
+            explanation=explanation,
+            status="calculation",
+        )
+
+    @staticmethod
+    def _step_expression(step: Any, solution: Solution) -> str:
+        if step.operation == "successive_quotients":
+            calculations = solution.successive_quotient_calculations
+            return " ; ".join(
+                f"digit {item['position'] + 1}: {item['input_digit']} + "
+                f"{item['terms']} = {item['quotient_coefficient']}"
+                for item in calculations
+            ) or "No quotient terms are required."
+        if step.operation == "remainder_correction":
+            if not solution.corrections:
+                return f"working remainder = {solution.remainder}"
+            return " ; ".join(
+                f"{correction['type']}: Q = {correction.get('quotient', solution.quotient)}, "
+                f"R = {correction.get('remainder', solution.remainder)}"
+                for correction in solution.corrections
+            )
+        return step.expression
+
+    @staticmethod
+    def _step_title(operation: str, fallback: str) -> str:
+        titles = {
+            "base_selection": "Select base",
+            "subtraction": "Calculate deviations",
+            "cross_adjustment": "Cross operation",
+            "deviation_product": "Deviation multiplication",
+            "normalization": "Normalize right component",
+            "composition": "Combine components",
+            "result": "Result",
+            "verification": "Independent verification",
+            "alignment": "Align the numbers",
+            "vertical_crosswise": "Vertical and cross-wise products",
+            "positional_sums": "Sum positional contributions",
+            "carry_propagation": "Propagate carries",
+            "digit_composition": "Combine the digits",
+            "input": "Identify input",
+            "previous_part": "Extract previous part",
+            "one_more": "Calculate one more",
+            "multiplication": "Multiply the two parts",
+            "append_25": "Append 25",
+            "identify_equation": "Identify the equation",
+            "identify_common_factor": "Identify the common factor",
+            "apply_sunyam_rule": "Apply Śūnyam Sāmyasamuccaye",
+            "solve_common_factor": "Solve the common factor",
+            "linear_equation_result": "Result",
+            "substitution_verification": "Independent verification",
+            "identify_equations": "Identify the equations",
+            "compare_proportional_terms": "Compare proportional terms",
+            "apply_anurupye_rule": "Apply Anurupye Shunyamanyat",
+            "substitute_zero": "Substitute y = 0",
+            "solve_x": "Solve x",
+            "simultaneous_equation_result": "Result",
+            "simultaneous_substitution_verification": "Independent verification",
+            "addition": "Add the equations",
+            "subtraction": "Subtract the equations",
+            "combine_sum_difference": "Combine the sum and difference",
+            "original_equation": "Original equation",
+            "identify_shift": "Identify the completion shift",
+            "complete_cube": "Complete the cube",
+            "rearrange_equation": "Rearrange the equation",
+            "substitute_variable": "Apply substitution",
+            "transformed_equation": "Show transformed equation",
+            "factor_equation": "Factor the equation",
+            "solve_transformed_equation": "Obtain transformed roots",
+            "convert_roots": "Convert roots back to x",
+            "verify_all_roots": "Independent verification",
+            "original_polynomial": "Original polynomial",
+            "first_differential": "First differential",
+            "analyse_first_differential": "Analyse first differential",
+            "identify_candidate_factor": "Identify candidate factor",
+            "second_differential": "Second differential",
+            "test_factor_persistence": "Test factor persistence",
+            "determine_multiplicity": "Determine multiplicity",
+            "divide_repeated_factor": "Divide out repeated factor",
+            "final_factorisation": "Final factorisation",
+            "polynomial_verification": "Independent verification",
+        }
+        return titles.get(operation, fallback)
+
+    @staticmethod
+    def _step_explanation(
+        operation: str,
+        solution: Solution,
+        mathematics: MathematicalInterpretation,
+    ) -> str:
+        if operation == "base_selection":
+            return "The solver selected this source-supported power-of-ten base for both operands."
+        if operation == "subtraction":
+            return (
+                f"Operand A is {solution.deviation_a:+d} from the base and operand B is "
+                f"{solution.deviation_b:+d} from the base."
+            )
+        if operation == "cross_adjustment":
+            return ExplanationGenerator._cross_explanation(solution, mathematics)
+        if operation == "deviation_product":
+            return "The signed deviations are multiplied to form the raw right component."
+        if operation == "normalization":
+            carry = solution.normalization["carry_or_borrow"]
+            if carry > 0:
+                return "The right component exceeds its width, so its carry is added to the left component."
+            if carry < 0:
+                return "The negative right component requires a borrow from the left component before padding."
+            if solution.normalization["padding_applied"]:
+                return "The right component fits its width and is left-padded with zeroes."
+            return "The right component fits its fixed width without carry or borrow."
+        if operation == "composition":
+            return "The normalized left and right components are combined using the selected base."
+        if operation == "result":
+            if solution.sutra_id == "S02":
+                return "This is the result produced by the preceding Nikhilam components."
+            return "This is the result produced by vertical and cross-wise digit multiplication."
+        if operation == "verification":
+            if solution.sutra_id == "S06":
+                return "The candidate root is checked by substituting it into both original equation sides."
+            return "The completed result is checked independently using conventional multiplication."
+        if operation == "alignment":
+            return "The operands are aligned by place value, padding the shorter operand with leading zeroes."
+        if operation == "vertical_crosswise":
+            return "Each output position receives its vertical or cross-wise digit products from the solver trace."
+        if operation == "positional_sums":
+            return "Products contributing to each output position are added before carries are propagated."
+        if operation == "carry_propagation":
+            return "Each positional total is split into an output digit and a carry to the next position."
+        if operation == "digit_composition":
+            return "The output digits are combined by place value into the solver result."
+        if operation == "input":
+            return "The input is used as the number to be squared."
+        if operation == "previous_part":
+            return "Removing the final 5 leaves the previous decimal part a."
+        if operation == "one_more":
+            return "The sutra calls for one more than the previous part."
+        if operation == "multiplication":
+            return "The previous part is multiplied by one more than itself."
+        if operation == "append_25":
+            return "Appending 25 forms the final two digits of the square."
+        if operation == "identify_equation":
+            return "The equation is represented in the supported form A(x + p) = B(x + q)."
+        if operation == "identify_common_factor":
+            return "The two factors are compared to confirm that the same linear factor occurs on both sides."
+        if operation == "apply_sunyam_rule":
+            return "Because the outer coefficients differ, the shared Samuccaya is set to zero."
+        if operation == "solve_common_factor":
+            return "Solving the common linear factor set equal to zero gives the value of x."
+        if operation == "linear_equation_result":
+            return "This is the root produced by the supported Śūnyam Sāmyasamuccaye procedure."
+        if operation == "substitution_verification":
+            return "The root is independently substituted into both sides of the original equation."
+        if operation == "identify_equations":
+            return "The input is represented as two simultaneous equations in x and y."
+        if operation == "compare_proportional_terms":
+            return "Exact cross-multiplication confirms that the x-coefficients and constants are proportional."
+        if operation == "apply_anurupye_rule":
+            return "Because the equations are not fully proportional, Anurupye Shunyamanyat sets the other variable y to zero."
+        if operation == "substitute_zero":
+            return "Substituting y = 0 reduces the first equation to a single equation in x."
+        if operation == "solve_x":
+            return "Dividing the remaining equation gives the integer value of x."
+        if operation == "simultaneous_equation_result":
+            if solution.sutra_id == "S07":
+                return "This is the ordered result for the supported orientation: x followed by y = 0."
+            return "This is the ordered result from combining x + y and x - y: x followed by y."
+        if operation == "simultaneous_substitution_verification":
+            return "The candidate x and y values are independently substituted into both original equations."
+        if operation == "addition":
+            return "Adding the equations collects the interchanged coefficients into a multiple of x + y."
+        if operation == "subtraction":
+            return "Subtracting the equations collects the interchanged coefficients into a multiple of x - y."
+        if operation == "combine_sum_difference":
+            return "Adding and subtracting the derived sum and difference gives x and y."
+        if operation == "original_equation":
+            return "The input is represented as the approved monic cubic equation."
+        if operation == "identify_shift":
+            return "The x-squared coefficient determines the integer completion shift h = -A / 3."
+        if operation == "complete_cube":
+            return "The cubic is completed using the source-supported expansion of (x - h)^3."
+        if operation == "rearrange_equation":
+            return "The completed cube is rearranged into the supported linear-factor form."
+        if operation == "substitute_variable":
+            return "The shift is named y so the completed equation can be solved in the transformed variable."
+        if operation == "transformed_equation":
+            return "The approved completion pattern reduces the cubic to y^3 = ky."
+        if operation == "factor_equation":
+            return "Factoring y^3 - ky gives y(y^2 - k) = 0."
+        if operation == "solve_transformed_equation":
+            return "The transformed factor equation provides every supported y root."
+        if operation == "convert_roots":
+            return "Each transformed root is converted back with x = y + h."
+        if operation == "verify_all_roots":
+            return "Every returned root is independently evaluated in the original cubic."
+        if operation == "original_polynomial":
+            return "The input is represented as an exact univariate cubic with integer coefficients."
+        if operation == "first_differential":
+            return "The first formal differential is computed exactly from the polynomial coefficients."
+        if operation == "analyse_first_differential":
+            return "The candidate linear factors come from the exact structure of the first differential."
+        if operation == "identify_candidate_factor":
+            return "This candidate is retained because it is a factor of both the original polynomial and its first differential."
+        if operation == "second_differential":
+            return "The second formal differential tests whether the candidate factor persists."
+        if operation == "test_factor_persistence":
+            return "The candidate persists across successive differentials; this is the source-grounded reason for identifying a repeated factor."
+        if operation == "determine_multiplicity":
+            return "The last differential in which the candidate persists determines the supported multiplicity."
+        if operation == "divide_repeated_factor":
+            return "Exact polynomial division removes the established repeated factor and leaves the residual polynomial."
+        if operation == "final_factorisation":
+            return "The repeated factor and residual polynomial form the reported exact factorisation."
+        if operation == "polynomial_verification":
+            return "The reported factors are multiplied exactly and compared with the original polynomial."
+        if operation == "identify_divisor":
+            return "The divisor is identified as the main divisor component for the supported Parāvartya procedure."
+        if operation == "transpose_coefficients":
+            return "The non-leading divisor digits are transposed into the signed coefficients used successively."
+        if operation == "successive_quotients":
+            return "Successive quotient coefficients are calculated from the dividend digits and transposed coefficients."
+        if operation == "remainder_correction":
+            return "The working remainder is normalized; a negative remainder is corrected by borrowing one divisor from the quotient."
+        if operation == "division_result":
+            return "The final quotient and remainder are produced by the Parāvartya calculation."
+        return "This explanation reflects the corresponding structured solver step."
+
+    @staticmethod
+    def _cross_explanation(
+        solution: Solution, mathematics: MathematicalInterpretation
+    ) -> str:
+        case = solution.case
+        case_guidance = mathematics.cases.get(case)
+        if case == "mixed":
+            return (
+                "The operands have opposite-signed deviations; the cross operation uses "
+                f"the other operand's signed deviation ({solution.deviation_b:+d})."
+            )
+        if case == "both_above_base":
+            return "Both deviations are positive, so the cross operation adds the excess to the operand."
+        if case == "both_below_base":
+            return "Both deviations are negative, so the cross operation subtracts the other deviation's magnitude."
+        if case == "zero_deviation":
+            return "One operand equals the base, so its zero deviation leaves the cross component equal to the other operand."
+        if case_guidance:
+            return "The cross component follows the source-backed case guidance."
+        return "The cross component follows the computed solver step."
+
+    @staticmethod
+    def _applicability_explanation(
+        solution: Solution, mathematics: MathematicalInterpretation
+    ) -> str:
+        if solution.sutra_id == "S04":
+            return "Parāvartya Yojayet applies here as supported numerical division using transposed divisor coefficients."
+        if solution.sutra_id == "S05":
+            return "Ekādhikena Pūrveṇa applies because the operation is squaring and the input ends in 5."
+        if solution.sutra_id == "S06":
+            return "Śūnyam Sāmyasamuccaye applies because both sides have the same linear factor and their outer coefficients differ."
+        if solution.sutra_id == "S07":
+            return "Anurupye Shunyamanyat applies because the x-coefficients and constants are proportional, while the equations are not fully proportional."
+        if solution.sutra_id == "S08":
+            return "Sankalana-Vyavakalanabhyam applies because the x- and y-coefficients are interchanged between the two equations."
+        if solution.sutra_id == "S09":
+            return "Pūrṇāpūrṇābhyām applies because the monic cubic reduces by completion and the shift y = x - h to the supported form y^3 = ky."
+        if solution.sutra_id == "S10":
+            return "Calana-Kalanābhyām applies because a factor common to the cubic and its first differential persists through the successive-differential test."
+        if solution.case == "mixed":
+            return "The method applies with signed deviations, including the mixed-sign case."
+        return "The method applies because the operands are related to a supported convenient base."

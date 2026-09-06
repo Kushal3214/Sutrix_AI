@@ -1,0 +1,142 @@
+{
+  "sutra_id": "S08",
+  "name": "Sankalana-Vyavakalanabhyam",
+  "sanskrit": "सङ्कलनव्यवकलनाभ्याम्",
+  "transliteration": "Sankalana-Vyavakalanabhyam",
+  "translation": "By addition and subtraction.",
+  "source": {
+    "source_id": "SRC001",
+    "title": "Vedic Mathematics",
+    "author": "Swami Bharati Krishna Tirtha",
+    "edition": "1965",
+    "primary_source": true,
+    "chapter": "Chapter XV — Simultaneous Simple Equations"
+  },
+  "implementation_method_number": 7,
+  "sutra_number": 7,
+  "description": {
+    "summary": "A special simultaneous-equation rule for equations whose x- and y-coefficients are interchanged.",
+    "mathematical_focus": "Solving ax + by = c and bx + ay = d by addition and subtraction.",
+    "primary_mvp_operation": "simultaneous_linear_equations"
+  },
+  "linguistic_interpretation": {
+    "word_breakdown": [
+      {
+        "part": "Sankalana",
+        "sanskrit": "सङ्कलन",
+        "meaning": "addition"
+      },
+      {
+        "part": "Vyavakalanabhyam",
+        "sanskrit": "व्यवकलनाभ्याम्",
+        "meaning": "subtraction"
+      }
+    ],
+    "overall_meaning": "By addition and subtraction.",
+    "source_status": "The source describes this special simultaneous-equation procedure in the Simultaneous Simple Equations section."
+  },
+  "mathematical_interpretation": {
+    "principle": "For ax + by = c and bx + ay = d, addition gives x + y and subtraction gives x - y; combining those values gives x and y.",
+    "core_identity": "(a + b)(x + y) = c + d and (a - b)(x - y) = c - d.",
+    "interpretation": "The interchanged coefficients make addition and subtraction isolate the sum and difference of the unknowns without elaborate multiplication.",
+    "source_status": "Source-supported special equation structure only."
+  },
+  "operation": {
+    "primary": "simultaneous_linear_equations",
+    "related_concept": "addition and subtraction",
+    "supported_mvp": true
+  },
+  "applicability": {
+    "primary": "Exactly ax + by = c and bx + ay = d, with the x- and y-coefficients interchanged between equations.",
+    "good_cases": [
+      "2x + 3y = 13 and 3x + 2y = 12",
+      "4x + 7y = 26 and 7x + 4y = 29",
+      "5x + 2y = 26 and 2x + 5y = 23",
+      "8x + 3y = 31 and 3x + 8y = 46"
+    ],
+    "required_conditions": [
+      "All four coefficients and constants are integers.",
+      "The equations have exactly the form ax + by = c and bx + ay = d.",
+      "a + b is non-zero so addition determines x + y.",
+      "a - b is non-zero so subtraction determines x - y.",
+      "(c + d) / (a + b) is an integer.",
+      "(c - d) / (a - b) is an integer.",
+      "The resulting x and y are integers.",
+      "Both original equations independently verify."
+    ],
+    "rejection_conditions": [
+      "The second equation does not interchange the first equation's coefficients.",
+      "a + b is zero.",
+      "a - b is zero.",
+      "An addition or subtraction intermediate is non-integral.",
+      "The resulting x or y is non-integral.",
+      "Inputs are missing or non-integer."
+    ]
+  },
+  "multiplication_cases": {},
+  "core_algorithm": {
+    "step_1": {
+      "name": "Identify the equations",
+      "description": "Represent the input as ax + by = c and bx + ay = d."
+    },
+    "step_2": {
+      "name": "Add the equations",
+      "formula": "(a + b)(x + y) = c + d"
+    },
+    "step_3": {
+      "name": "Subtract the equations",
+      "formula": "(a - b)(x - y) = c - d"
+    },
+    "step_4": {
+      "name": "Combine the sum and difference",
+      "formula": "x = ((x + y) + (x - y)) / 2; y = ((x + y) - (x - y)) / 2"
+    },
+    "step_5": {
+      "name": "Verify",
+      "description": "Substitute the calculated x and y into both original equations."
+    }
+  },
+  "base_selection": {},
+  "deviation_model": {},
+  "algebraic_basis": {
+    "identity": "(a + b)(x + y) = c + d; (a - b)(x - y) = c - d",
+    "purpose": "Interchanged coefficients cause addition to collect x + y and subtraction to collect x - y."
+  },
+  "worked_examples": [
+    {
+      "expression": "2x + 3y = 13; 3x + 2y = 12",
+      "result": "x = 2, y = 3",
+      "status": "approved_scope_example"
+    },
+    {
+      "expression": "4x + 7y = 26; 7x + 4y = 29",
+      "result": "x = 3, y = 2",
+      "status": "approved_scope_example"
+    },
+    {
+      "expression": "5x + 2y = 26; 2x + 5y = 23",
+      "result": "x = 4, y = 3",
+      "status": "approved_scope_example"
+    },
+    {
+      "expression": "8x + 3y = 31; 3x + 8y = 46",
+      "result": "x = 2, y = 5",
+      "status": "approved_scope_example"
+    }
+  ],
+  "limitations": {
+    "known_from_source": [
+      "This implementation covers only the coefficient-interchange simultaneous-equation application.",
+      "Generic simultaneous-equation solving is not implemented.",
+      "Alternate applications are not implemented."
+    ],
+    "not_established": [
+      "The numerical worked example from the supplied reference is not reproduced where OCR is ambiguous.",
+      "The exact page number within Chapter XV is not established from the available citation."
+    ]
+  },
+  "verification": {
+    "required": true,
+    "method": "independent_substitution_into_both_original_equations"
+  }
+}
