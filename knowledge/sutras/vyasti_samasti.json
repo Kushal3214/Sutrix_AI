@@ -1,0 +1,157 @@
+{
+  "sutra_id": "S11",
+  "name": "Vyaṣṭi-Samaṣṭi",
+  "sanskrit": "व्यष्टि-समष्टि",
+  "transliteration": "Vyaṣṭi-Samaṣṭi",
+  "translation": "Use the average or exact middle binomial.",
+  "source": {
+    "source_id": "SRC001",
+    "title": "Vedic Mathematics",
+    "author": "Swami Bharati Krishna Tirtha",
+    "edition": "1965",
+    "primary_source": true,
+    "printed_pages": [172, 173],
+    "chapter_context": "Biquadratic Equations",
+    "source_note": "The source presents Vyaṣṭi-Samaṣṭi as a special type of biquadratic method and also associates it with Lopana Sthapana."
+  },
+  "status": "knowledge_stage",
+  "implementation_method_number": 10,
+  "sutra_number": 11,
+  "description": {
+    "summary": "A special symmetric biquadratic procedure using the average or exact middle binomial.",
+    "mathematical_focus": "Reducing a symmetric sum of two fourth powers to a quadratic in the square of the centered variable.",
+    "primary_mvp_operation": "symmetric_biquadratic",
+    "source_status": "The source gives one special type rather than a general quartic method."
+  },
+  "linguistic_interpretation": {
+    "word_breakdown": [],
+    "overall_meaning": "",
+    "source_status": "The source does not provide a separate literal English translation in the S11 passage; its functional explanation uses the average or exact middle binomial."
+  },
+  "mathematical_interpretation": {
+    "principle": "For (x + m + n)^4 + (x + m - n)^4 = p, set a = x + m so the odd powers cancel and reduce the equation to a quadratic in a^2.",
+    "core_identity": "(a + n)^4 + (a - n)^4 = 2a^4 + 12a^2n^2 + 2n^4",
+    "interpretation": "Let u = a^2, solve u^2 + 6n^2u + n^4 - p/2 = 0, recover a = ±sqrt(u), and then x = a - m.",
+    "source_status": "The centered symmetric derivation is used for implementation; the generalized printed formula in the source is treated as ambiguous around the n^2 terms."
+  },
+  "operation": {
+    "primary": "symmetric_biquadratic",
+    "related_concept": "average or exact middle binomial",
+    "supported_mvp": true
+  },
+  "multiplication_cases": {},
+  "applicability": {
+    "primary": "A special symmetric biquadratic of the form (x + m + n)^4 + (x + m - n)^4 = p.",
+    "good_cases": [
+      "(x + 7)^4 + (x + 5)^4 = 706"
+    ],
+    "required_conditions": [
+      "Exactly two fourth-power binomials are present.",
+      "Both binomials share one middle expression.",
+      "The offsets from the middle expression are equal and opposite.",
+      "The right-hand side is a constant."
+    ],
+    "rejection_conditions": [
+      "The input is an arbitrary quartic or general biquadratic.",
+      "The two terms are not fourth powers of binomials in the supported structure.",
+      "The binomial coefficients of x do not match.",
+      "The right-hand side is not a constant."
+    ]
+  },
+  "applicability_specification": {
+    "structural_conditions": [
+      "exactly two fourth-power binomials",
+      "common middle binomial",
+      "equal and opposite offsets"
+    ],
+    "mathematical_conditions": [
+      "centering around the average binomial causes odd powers to cancel",
+      "the resulting equation is quadratic in a^2"
+    ],
+    "rejection_conditions": [
+      "arbitrary quartic equation",
+      "general biquadratic equation",
+      "non-symmetric fourth-power structure"
+    ],
+    "implementation_limitations": [
+      "only the special symmetric form is supported",
+      "general quartic and biquadratic equations are not supported",
+      "generic factorisation and generic numerical root solving are not used"
+    ],
+    "explanation": "The method applies by replacing the two binomials with their average or exact middle binomial, causing the odd powers to cancel."
+  },
+  "input_specification": {
+    "expected_object": "special symmetric biquadratic equation",
+    "input_format": "(x + m + n)^4 + (x + m - n)^4 = p",
+    "input_count": 1,
+    "input_structure": "one univariate equation with two symmetric fourth-power binomials",
+    "degree": 4,
+    "coefficient_type": "numeric",
+    "value_type": "numeric",
+    "example": "(x + 7)^4 + (x + 5)^4 = 706",
+    "description": "A special biquadratic equation reducible using the average binomial."
+  },
+  "core_algorithm": {
+    "step_1": {
+      "name": "Identify the symmetric equation",
+      "description": "Represent the input as (x + m + n)^4 + (x + m - n)^4 = p."
+    },
+    "step_2": {
+      "name": "Identify the middle binomial",
+      "description": "Set a = x + m, the average of the two binomials."
+    },
+    "step_3": {
+      "name": "Cancel odd powers",
+      "description": "Expand (a + n)^4 + (a - n)^4 so the odd powers cancel."
+    },
+    "step_4": {
+      "name": "Form the quadratic in a^2",
+      "formula": "a^4 + 6n^2a^2 + n^4 - p/2 = 0"
+    },
+    "step_5": {
+      "name": "Solve for a^2",
+      "description": "Let u = a^2 and solve the resulting quadratic in u."
+    },
+    "step_6": {
+      "name": "Recover centered values",
+      "formula": "a = ±sqrt(u)"
+    },
+    "step_7": {
+      "name": "Convert roots",
+      "formula": "x = a - m"
+    },
+    "step_8": {
+      "name": "Verify",
+      "description": "Substitute every returned root into the original equation."
+    }
+  },
+  "worked_examples": [
+    {
+      "expression": "(x + 7)^4 + (x + 5)^4 = 706",
+      "middle_binomial": "a = x + 6",
+      "centered_equation": "(a + 1)^4 + (a - 1)^4 = 706",
+      "result": "x = -2, -10, -6 + sqrt(-22), -6 - sqrt(-22)",
+      "status": "source_example",
+      "source_pages": [172, 173]
+    }
+  ],
+  "limitations": {
+    "known_from_source": [
+      "The source discusses only one special type of biquadratic equation in this passage.",
+      "Harder biquadratics and higher-degree cases are deferred to later material."
+    ],
+    "implementation_restrictions": [
+      "Only the exact symmetric fourth-power binomial form is implemented.",
+      "General quartic solving is not implemented.",
+      "Generic factorisation is not used."
+    ],
+    "not_established": [
+      "The passage does not provide a separate literal English translation of Vyaṣṭi-Samaṣṭi.",
+      "The generalized printed formula is ambiguous around the n^2 factors; implementation follows the explicit algebraic expansion."
+    ]
+  },
+  "verification": {
+    "required": true,
+    "method": "independent substitution of every returned root into the original symmetric biquadratic"
+  }
+}

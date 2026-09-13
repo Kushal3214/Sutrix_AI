@@ -37,6 +37,12 @@ from .calana_kalanabhyam_solver import (
     CalanaKalanabhyamApplicabilityError,
     CalanaKalanabhyamSolver,
 )
+from .vyasti_samasti_solver import (
+    S11Root,
+    VyastiSamastiApplicabilityError,
+    VyastiSamastiSolver,
+    parse_s11_equation,
+)
 
 __all__ = [
     "InvalidOperandError",
@@ -60,4 +66,8 @@ __all__ = [
     "PurnapurnabhyamSolver",
     "CalanaKalanabhyamApplicabilityError",
     "CalanaKalanabhyamSolver",
+    "S11Root",
+    "VyastiSamastiApplicabilityError",
+    "VyastiSamastiSolver",
+    "parse_s11_equation",
 ]

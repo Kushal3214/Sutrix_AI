@@ -26,6 +26,7 @@ from solvers import (
 	SankalanaVyavakalanabhyamSolver,
 	PurnapurnabhyamSolver,
 	CalanaKalanabhyamSolver,
+	VyastiSamastiSolver,
 )
 from ui import components
 from ui.copy import build_result_summary
@@ -87,6 +88,12 @@ METHOD_METADATA = {
 		"sutra_id": "S10",
 		"display_name": "Calana-Kalanābhyām",
 	},
+	"S11": {
+		"implementation_method_number": 10,
+		"sutra_number": 11,
+		"sutra_id": "S11",
+		"display_name": "Vyaṣṭi-Samaṣṭi",
+	},
 }
 
 METHOD_ORDER = (
@@ -99,6 +106,7 @@ METHOD_ORDER = (
 	("Method 07 — Sankalana-Vyavakalanabhyam", "S08"),
 	("Method 08 — Pūrṇāpūrṇābhyām", "S09"),
 	("Method 09 — Calana-Kalanābhyām", "S10"),
+	("Method 10 — Vyaṣṭi-Samaṣṭi", "S11"),
 )
 IMPLEMENTED_SUTRA_IDS = frozenset(METHOD_METADATA)
 
@@ -363,6 +371,8 @@ def build_pipeline(sutra_id: str):
 		if sutra_id == "S09"
 		else CalanaKalanabhyamSolver(mathematics)
 		if sutra_id == "S10"
+		else VyastiSamastiSolver(mathematics)
+		if sutra_id == "S11"
 		else EkadhikenaPurvenaSolver(mathematics)
 	)
 	return (
@@ -583,6 +593,10 @@ def main() -> None:
 		st.session_state[first_key] = default_first
 	if second_key not in st.session_state:
 		st.session_state[second_key] = default_second
+	if sutra_id == "S11":
+		st.session_state.setdefault(
+			f"equation_{sutra_id}", "(x+7)^4 + (x+5)^4 = 706"
+		)
 	if sutra_id == "S06":
 		st.session_state.setdefault(f"operand_c_{sutra_id}", 7)
 		st.session_state.setdefault(f"operand_d_{sutra_id}", 1)
@@ -623,7 +637,15 @@ def main() -> None:
 		components.render_card_head("4", "Solve with User Input", "Enter values and see the step-by-step solution")
 		with st.form(f"solve_form_{sutra_id}"):
 			st.markdown('<div style="margin-bottom:.5rem; color: var(--ink); font-weight: 600;">Manual Input</div>', unsafe_allow_html=True)
-			if sutra_id == "S06":
+			if sutra_id == "S11":
+				equation = st.text_input("Equation", key=f"equation_{sutra_id}")
+				st.caption(
+					"Enter a special symmetric biquadratic equation of the form "
+					"(x + m + n)^4 + (x + m - n)^4 = p"
+				)
+				st.caption("Example: (x + 7)^4 + (x + 5)^4 = 706")
+				operand_a, operand_b = equation, ""
+			elif sutra_id == "S06":
 				label_a, label_p, label_b, label_q = _sunyam_input_labels()
 				equation_columns = st.columns(4)
 				with equation_columns[0]:
@@ -690,15 +712,18 @@ def main() -> None:
 		st.markdown('</div>', unsafe_allow_html=True)
 
 		if submitted:
-			applicable, guidance, recommendation = check_sutra_applicability(
-				sutra_id,
-				int(operand_a),
-				int(operand_b),
-							int(operand_c) if sutra_id in ("S06", "S07", "S08", "S09", "S10") else None,
-							int(operand_d) if sutra_id in ("S06", "S07", "S08", "S10") else None,
-				int(operand_e) if sutra_id == "S07" else None,
-				int(operand_f) if sutra_id == "S07" else None,
-			)
+			if sutra_id == "S11":
+				applicable, guidance, recommendation = True, "", None
+			else:
+				applicable, guidance, recommendation = check_sutra_applicability(
+					sutra_id,
+					int(operand_a),
+					int(operand_b),
+					int(operand_c) if sutra_id in ("S06", "S07", "S08", "S09", "S10") else None,
+					int(operand_d) if sutra_id in ("S06", "S07", "S08", "S10") else None,
+					int(operand_e) if sutra_id == "S07" else None,
+					int(operand_f) if sutra_id == "S07" else None,
+				)
 			if not applicable:
 				st.session_state.pop(solution_key, None)
 				st.session_state.pop(explanation_key, None)
@@ -706,7 +731,9 @@ def main() -> None:
 				st.rerun()
 			try:
 				solution = (
-					solver.solve(int(operand_a), int(operand_b), int(operand_c), int(operand_d), int(operand_e), int(operand_f))
+					solver.solve(operand_a)
+					if sutra_id == "S11"
+					else solver.solve(int(operand_a), int(operand_b), int(operand_c), int(operand_d), int(operand_e), int(operand_f))
 					if sutra_id == "S07"
 					else solver.solve(int(operand_a), int(operand_b), int(operand_c), int(operand_d))
 					if sutra_id == "S08"
@@ -731,10 +758,12 @@ def main() -> None:
 					else f"factor={final_answer['repeated_factor']} multiplicity={final_answer['multiplicity']}"
 					if sutra_id == "S10"
 					else f"roots={final_answer['roots']}"
-					if sutra_id == "S09"
+					if sutra_id in ("S09", "S11")
 					else str(final_answer)
 				)
-				_record_history_entry(method_label, sutra_id, int(operand_a), int(operand_b), result_text, explanation.verification["verified"])
+				history_operand_a = operand_a if sutra_id == "S11" else int(operand_a)
+				history_operand_b = "" if sutra_id == "S11" else int(operand_b)
+				_record_history_entry(method_label, sutra_id, history_operand_a, history_operand_b, result_text, explanation.verification["verified"])
 			except SolverError as error:
 				st.session_state.pop(solution_key, None)
 				st.session_state.pop(explanation_key, None)
@@ -751,7 +780,10 @@ def main() -> None:
 			components.render_card_head("A", "AI Explanation (Why this works?)", "Understanding the sutra")
 			components.render_principle_text(last_explanation)
 		else:
-			st.caption("Enter two numbers and select “Solve step-by-step” to generate a source-grounded derivation.")
+			if sutra_id == "S11":
+				st.caption("Enter an equation and select “Solve step-by-step” to generate a source-grounded derivation.")
+			else:
+				st.caption("Enter two numbers and select “Solve step-by-step” to generate a source-grounded derivation.")
 
 	with right_col:
 		if last_explanation is not None:

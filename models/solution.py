@@ -45,7 +45,7 @@ class Solution:
     result: int
     steps: tuple[CalculationStep, ...]
     verification: Verification
-    roots: tuple[int, ...] = ()
+    roots: tuple[Any, ...] = ()
     secondary_result: int | None = None
     aligned_operands: tuple[str, str] = ()
     positional_products: tuple[Mapping[str, Any], ...] = ()
@@ -65,3 +65,7 @@ class Solution:
     residual_factor: tuple[Any, ...] = ()
     repeated_factor_display: str = ""
     residual_factor_display: str = ""
+    input_expression: str = ""
+    s11_parameters: tuple[Any, ...] = ()
+    s11_u_values: tuple[str, ...] = ()
+    s11_root_values: tuple[complex, ...] = ()

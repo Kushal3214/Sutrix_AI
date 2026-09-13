@@ -205,7 +205,7 @@ def render_final_answer(explanation: Explanation) -> None:
             f"{final_answer['repeated_factor']}^{final_answer['multiplicity']} "
             f"× {final_answer['residual_factor']}"
         )
-    elif explanation.sutra["id"] == "S09":
+    elif explanation.sutra["id"] in {"S09", "S11"}:
         result_value = f"roots = {final_answer['roots']}"
     elif explanation.sutra["id"] in {"S07", "S08"}:
         result_value = f"x = {final_answer['x']}, y = {final_answer['y']}"
@@ -231,7 +231,7 @@ def render_verification(explanation: Explanation) -> None:
         if explanation.sutra["id"] == "S10"
         else
         f"roots = {final_answer['roots']}"
-        if explanation.sutra["id"] == "S09"
+        if explanation.sutra["id"] in {"S09", "S11"}
         else
         f"x = {final_answer['x']}, y = {final_answer['y']}"
         if explanation.sutra["id"] in {"S07", "S08"}

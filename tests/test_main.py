@@ -4,12 +4,52 @@ import streamlit as st
 from streamlit.testing.v1 import AppTest
 
 from main import (
+    IMPLEMENTED_SUTRA_IDS,
     METHOD_METADATA,
+    METHOD_ORDER,
     _record_history_entry,
     build_pipeline,
     check_sutra_applicability,
     format_step_presentation,
 )
+
+
+def test_s11_is_marked_implemented_in_the_library_status_registry() -> None:
+    assert "S11" in IMPLEMENTED_SUTRA_IDS
+    assert METHOD_METADATA["S11"] == {
+        "implementation_method_number": 10,
+        "sutra_number": 11,
+        "sutra_id": "S11",
+        "display_name": "Vyaṣṭi-Samaṣṭi",
+    }
+
+
+def test_s11_is_registered_for_sutra_library_selection() -> None:
+    assert ("Method 10 — Vyaṣṭi-Samaṣṭi", "S11") in METHOD_ORDER
+
+
+def test_s11_ui_uses_equation_input_and_solves_source_example() -> None:
+    app = AppTest.from_file(Path(__file__).parent.parent / "main.py", default_timeout=15)
+    app.session_state["selected_method"] = "Method 10 — Vyaṣṭi-Samaṣṭi"
+    app.run()
+
+    assert not app.exception
+    assert app.text_input[0].label == "Equation"
+    assert app.text_input[0].value == "(x+7)^4 + (x+5)^4 = 706"
+    assert not any("two numbers" in item.value for item in app.caption)
+
+    app.text_input[0].set_value("(x+7)^4 + (x+5)^4 = 706")
+    next(item for item in app.button if item.label == "Solve step-by-step").click().run()
+
+    assert not app.exception
+    solution = app.session_state["solution_S11"]
+    assert solution.verification.verified is True
+    assert tuple(str(root) for root in solution.roots) == (
+        "-2",
+        "-10",
+        "-6 + sqrt(-22)",
+        "-6 - sqrt(-22)",
+    )
 
 
 def test_frontend_builds_both_method_pipelines() -> None:

@@ -202,6 +202,8 @@ def base_css() -> str:
     /* ---- Native inputs / selects / tabs ---- */
     div[data-testid="stNumberInput"] label {{ color: var(--muted); font-size: .78rem; font-weight: 600; }}
     div[data-testid="stNumberInput"] input {{ background: #fbfdfe; border-color: var(--line); border-radius: 7px; color: var(--ink); font: 1rem {FONT_MONO}; }}
+    div[data-testid="stTextInput"] label {{ color: var(--muted); font-size: .78rem; font-weight: 600; }}
+    div[data-testid="stTextInput"] input {{ background: #fbfdfe; border-color: var(--line); border-radius: 7px; color: var(--ink); font: 1rem {FONT_MONO}; }}
     div[data-testid="stSelectbox"] label {{ color: var(--muted); font-size: .78rem; font-weight: 600; }}
     button[data-baseweb="tab"],
     button[data-baseweb="tab"] p,

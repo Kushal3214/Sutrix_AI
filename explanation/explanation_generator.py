@@ -60,6 +60,8 @@ class ExplanationGenerator:
                     "residual_factor": solution.residual_factor_display,
                 }
                 if solution.operation == "successive_differentiation_repeated_factor_detection"
+                else {"roots": solution.roots}
+                if solution.operation == "symmetric_biquadratic"
                 else solution.result
             ),
             verification={
@@ -163,6 +165,14 @@ class ExplanationGenerator:
             "divide_repeated_factor": "Divide out repeated factor",
             "final_factorisation": "Final factorisation",
             "polynomial_verification": "Independent verification",
+            "identify_middle_binomial": "Identify middle binomial",
+            "center_equation": "Center the equation",
+            "symmetric_expansion": "Cancel odd powers",
+            "quadratic_in_a_squared": "Form quadratic in a²",
+            "solve_quadratic_in_a_squared": "Solve for a²",
+            "recover_centered_values": "Recover centered values",
+            "convert_roots": "Convert roots",
+            "s11_verification": "Independent verification",
         }
         return titles.get(operation, fallback)
 
@@ -296,6 +306,22 @@ class ExplanationGenerator:
             return "The repeated factor and residual polynomial form the reported exact factorisation."
         if operation == "polynomial_verification":
             return "The reported factors are multiplied exactly and compared with the original polynomial."
+        if operation == "identify_middle_binomial":
+            return "The two binomials have a common middle expression and equal opposite offsets."
+        if operation == "center_equation":
+            return "Replacing the two binomials with a ± n centers the equation around the average binomial."
+        if operation == "symmetric_expansion":
+            return "The symmetric expansion cancels the odd powers of the centered variable."
+        if operation == "quadratic_in_a_squared":
+            return "Setting u = a² turns the centered fourth-degree equation into a quadratic in u."
+        if operation == "solve_quadratic_in_a_squared":
+            return "The resulting quadratic is solved directly for the possible values of a²."
+        if operation == "recover_centered_values":
+            return "Each valid a² value yields the corresponding positive and negative centered values."
+        if operation == "convert_roots":
+            return "The centered values are converted back with x = a - m."
+        if operation == "s11_verification":
+            return "Every returned root is independently substituted into the original symmetric biquadratic."
         if operation == "identify_divisor":
             return "The divisor is identified as the main divisor component for the supported Parāvartya procedure."
         if operation == "transpose_coefficients":
@@ -347,6 +373,8 @@ class ExplanationGenerator:
             return "Pūrṇāpūrṇābhyām applies because the monic cubic reduces by completion and the shift y = x - h to the supported form y^3 = ky."
         if solution.sutra_id == "S10":
             return "Calana-Kalanābhyām applies because a factor common to the cubic and its first differential persists through the successive-differential test."
+        if solution.sutra_id == "S11":
+            return "Vyaṣṭi-Samaṣṭi applies because the input has two fourth-power binomials centered on one average binomial with equal opposite offsets."
         if solution.case == "mixed":
             return "The method applies with signed deviations, including the mixed-sign case."
         return "The method applies because the operands are related to a supported convenient base."

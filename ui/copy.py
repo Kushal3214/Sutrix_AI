@@ -18,7 +18,7 @@ def _final_answer_text(explanation: Explanation) -> str:
             f"Multiplicity = {final_answer['multiplicity']}, "
             f"Residual factor = {final_answer['residual_factor']}"
         )
-    if explanation.sutra["id"] == "S09":
+    if explanation.sutra["id"] in {"S09", "S11"}:
         return f"roots = {final_answer['roots']}"
     if explanation.sutra["id"] in {"S07", "S08"}:
         return f"x = {final_answer['x']}, y = {final_answer['y']}"
