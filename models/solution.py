@@ -69,3 +69,14 @@ class Solution:
     s11_parameters: tuple[Any, ...] = ()
     s11_u_values: tuple[str, ...] = ()
     s11_root_values: tuple[complex, ...] = ()
+    input_denominator: int | None = None
+    applicability: bool = True
+    applicability_reason: str = ""
+    last_digit_of_denominator: int | None = None
+    caramanka: int | None = None
+    caramanka_rule: str = ""
+    remainder_sequence: tuple[int, ...] = ()
+    product_sequence: tuple[int, ...] = ()
+    quotient_digit_sequence: tuple[int, ...] = ()
+    recurring_decimal: str = ""
+    period_length: int = 0

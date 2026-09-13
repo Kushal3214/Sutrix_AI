@@ -62,6 +62,12 @@ class ExplanationGenerator:
                 if solution.operation == "successive_differentiation_repeated_factor_detection"
                 else {"roots": solution.roots}
                 if solution.operation == "symmetric_biquadratic"
+                else {
+                    "recurring_decimal": solution.recurring_decimal + "...",
+                    "period_length": solution.period_length,
+                    "caramanka": solution.caramanka,
+                }
+                if solution.operation == "recurring_decimal"
                 else solution.result
             ),
             verification={
@@ -173,6 +179,12 @@ class ExplanationGenerator:
             "recover_centered_values": "Recover centered values",
             "convert_roots": "Convert roots",
             "s11_verification": "Independent verification",
+            "identify_denominator": "Identify the denominator",
+            "determine_caramanka": "Determine Caramāṅka",
+            "generate_remainders": "Generate the remainders",
+            "apply_caramanka": "Apply Śeṣāṇyaṅkena Carameṇa",
+            "construct_recurring_decimal": "Construct the recurring decimal",
+            "s12_verification": "Independent verification",
         }
         return titles.get(operation, fallback)
 
@@ -322,6 +334,18 @@ class ExplanationGenerator:
             return "The centered values are converted back with x = a - m."
         if operation == "s11_verification":
             return "Every returned root is independently substituted into the original symmetric biquadratic."
+        if operation == "identify_denominator":
+            return "The input is treated as the denominator D of the source-supported unit fraction 1/D."
+        if operation == "determine_caramanka":
+            return "Caramāṅka is selected from the source mapping so the last digit of D times Caramāṅka ends in 9."
+        if operation == "generate_remainders":
+            return "The exact remainder recurrence generates one complete repeating cycle without floating-point arithmetic."
+        if operation == "apply_caramanka":
+            return "For each remainder, the last digit of remainder × Caramāṅka supplies the corresponding quotient digit."
+        if operation == "construct_recurring_decimal":
+            return "The quotient digits are concatenated into the recurring period."
+        if operation == "s12_verification":
+            return "The digits are compared with conventional long division and the repeating block is checked algebraically."
         if operation == "identify_divisor":
             return "The divisor is identified as the main divisor component for the supported Parāvartya procedure."
         if operation == "transpose_coefficients":

@@ -1,0 +1,88 @@
+{
+  "sutra_id": "S12",
+  "name": "Śeṣāṇyaṅkena Carameṇa",
+  "sanskrit": "शेषाण्यङ्केन चरमेण",
+  "transliteration": "Śeṣāṇyaṅkena Carameṇa",
+  "translation": "The remainders by the last digit.",
+  "source": {
+    "source_id": "SRC001",
+    "title": "Vedic Mathematics",
+    "author": "Swami Bharati Krishna Tirtha",
+    "edition": "1965",
+    "primary_source": true,
+    "chapter": "XXVI — Recurring Decimals",
+    "pages": "218–219; 3; 211",
+    "source_note": "The explicit remainder multiplied by Caramāṅka procedure is presented for recurring decimals of unit fractions."
+  },
+  "status": "knowledge_stage",
+  "implementation_method_number": 11,
+  "sutra_number": 12,
+  "description": {
+    "summary": "Generate recurring decimals of purely recurring unit fractions using remainders and Caramāṅka.",
+    "mathematical_focus": "The last digit of each remainder times Caramāṅka gives the corresponding quotient digit.",
+    "primary_mvp_operation": "recurring_decimal",
+    "source_status": "The source procedure is represented separately from its deterministic software interpretation."
+  },
+  "linguistic_interpretation": {
+    "word_breakdown": [],
+    "overall_meaning": "",
+    "source_status": "Source-grounded metadata for the recurring-decimal treatment."
+  },
+  "mathematical_interpretation": {
+    "principle": "For a purely recurring unit fraction 1/D, multiply each generated remainder by Caramāṅka; the last digit of the product is the corresponding quotient digit.",
+    "core_identity": "d × c ≡ 9 (mod 10), where d is the last digit of D and c is Caramāṅka.",
+    "interpretation": "Generate the exact remainder cycle, apply the source Caramāṅka rule, and concatenate the resulting digits.",
+    "source_status": "The remainder procedure is source-grounded; the explicit integer loop and independent checks are implementation interpretations."
+  },
+  "operation": {
+    "primary": "recurring_decimal",
+    "related_concept": "purely recurring unit fractions",
+    "supported_mvp": true
+  },
+  "multiplication_cases": {},
+  "applicability": {
+    "primary": "A single integer denominator D for the unit fraction 1/D, with D > 1 and D not divisible by 2 or 5.",
+    "good_cases": ["1/7", "1/13", "1/17", "1/19"],
+    "required_conditions": ["The input is one positive integer denominator.", "The denominator is not divisible by 2 or 5.", "The fraction is the unit fraction 1/D."],
+    "rejection_conditions": ["D <= 1", "Non-integer input", "Denominators divisible by 2 or 5", "Arbitrary numerators are outside this initial scope."]
+  },
+  "applicability_specification": {
+    "structural_conditions": ["one denominator field", "unit fraction 1/D"],
+    "mathematical_conditions": ["D > 1", "gcd(D, 10) = 1"],
+    "rejection_conditions": ["non-integer denominator", "D <= 1", "D divisible by 2 or 5"],
+    "implementation_limitations": ["arbitrary numerators are not supported", "non-recurring decimal cases are not supported"],
+    "explanation": "The initial implementation follows the source's recurring-decimal unit-fraction scope."
+  },
+  "input_specification": {
+    "expected_object": "single positive integer denominator D",
+    "input_format": "D representing 1/D",
+    "input_count": 1,
+    "input_structure": "one denominator",
+    "degree": 0,
+    "coefficient_type": "integer",
+    "value_type": "positive integer",
+    "example": "7",
+    "description": "The denominator of a purely recurring unit fraction."
+  },
+  "core_algorithm": {
+    "source_procedure": "For each remainder, multiply by Caramāṅka and take the last digit.",
+    "implementation_interpretation": "Use exact integer remainder recurrence until the initial remainder 1 returns.",
+    "caramanka_mapping": {"9": 1, "3": 3, "7": 7, "1": 9},
+    "steps": ["Determine the last digit of D.", "Select Caramāṅka using d × c ≡ 9 (mod 10).", "Generate the remainder cycle.", "Take the last digit of each remainder × Caramāṅka.", "Concatenate the quotient digits."]
+  },
+  "worked_examples": [
+    {"expression": "1/7", "period": "142857", "period_length": 6, "status": "source_example"},
+    {"expression": "1/13", "period": "076923", "period_length": 6, "status": "mathematically_verified", "source_note": "One printed occurrence says 079623; the stated remainder/product sequence and independent verification produce 076923."},
+    {"expression": "1/17", "period": "0588235294117647", "period_length": 16, "status": "source_example"},
+    {"expression": "1/19", "period": "052631578947368421", "period_length": 18, "status": "source_example"}
+  ],
+  "limitations": {
+    "known_from_source": ["The demonstrated scope is recurring decimals of unit fractions.", "The source does not establish this as a general-purpose arbitrary-fraction division algorithm."],
+    "implementation_restrictions": ["Only one denominator D is accepted.", "D divisible by 2 or 5 is rejected.", "Floating-point arithmetic is not used."],
+    "not_established": ["Arbitrary numerators and terminating or mixed decimals are outside the initial implementation."]
+  },
+  "verification": {
+    "required": true,
+    "method": "Verify the Caramāṅka congruence, compare with conventional long division, and check period_integer × D = 10^period_length - 1."
+  }
+}

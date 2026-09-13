@@ -16,8 +16,18 @@ def knowledge_base() -> KnowledgeBase:
 
 
 def test_nikhilam_json_loads_successfully(knowledge_base: KnowledgeBase) -> None:
-    assert len(knowledge_base.sutras) == 10
+    assert len(knowledge_base.sutras) == 11
     assert knowledge_base.get_sutra("S02").name.startswith("Nikhilam")
+
+
+def test_sesanyankenacaramen_metadata_is_available(knowledge_base: KnowledgeBase) -> None:
+    sutra = knowledge_base.get_sutra("S12")
+
+    assert sutra.name == "Śeṣāṇyaṅkena Carameṇa"
+    assert sutra.sanskrit == "शेषाण्यङ्केन चरमेण"
+    assert sutra.operations["primary"] == "recurring_decimal"
+    assert sutra.additional_data["implementation_method_number"] == 11
+    assert sutra.additional_data["sutra_number"] == 12
 
 
 def test_sankalana_metadata_is_available(knowledge_base: KnowledgeBase) -> None:

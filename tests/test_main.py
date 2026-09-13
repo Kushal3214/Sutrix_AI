@@ -14,6 +14,32 @@ from main import (
 )
 
 
+def test_s12_is_registered_and_routes_the_recurring_decimal_pipeline() -> None:
+    assert METHOD_METADATA["S12"] == {
+        "implementation_method_number": 11,
+        "sutra_number": 12,
+        "sutra_id": "S12",
+        "display_name": "Śeṣāṇyaṅkena Carameṇa",
+    }
+    assert "S12" in IMPLEMENTED_SUTRA_IDS
+    assert ("Method 11 — Śeṣāṇyaṅkena Carameṇa", "S12") in METHOD_ORDER
+
+    sanskrit, mathematics, solver, generator = build_pipeline("S12")
+    solution = solver.solve(19)
+    explanation = generator.generate(sanskrit, mathematics, solution)
+
+    assert mathematics.primary_operation == "recurring_decimal"
+    assert explanation.final_answer["recurring_decimal"] == "0.052631578947368421..."
+    assert explanation.verification["verified"] is True
+
+
+def test_s12_ui_applicability_rejects_non_recurring_denominators() -> None:
+    assert check_sutra_applicability("S12", 19, 0) == (True, "", None)
+    applicable, message, _ = check_sutra_applicability("S12", 20, 0)
+    assert applicable is False
+    assert "not divisible by 2 or 5" in message
+
+
 def test_s11_is_marked_implemented_in_the_library_status_registry() -> None:
     assert "S11" in IMPLEMENTED_SUTRA_IDS
     assert METHOD_METADATA["S11"] == {

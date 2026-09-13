@@ -22,6 +22,12 @@ def _final_answer_text(explanation: Explanation) -> str:
         return f"roots = {final_answer['roots']}"
     if explanation.sutra["id"] in {"S07", "S08"}:
         return f"x = {final_answer['x']}, y = {final_answer['y']}"
+    if explanation.sutra["id"] == "S12":
+        return (
+            f"Recurring decimal = {final_answer['recurring_decimal']}, "
+            f"Period length = {final_answer['period_length']}, "
+            f"Caramāṅka = {final_answer['caramanka']}"
+        )
     if isinstance(final_answer, dict):
         return f"Quotient = {final_answer['quotient']}, Remainder = {final_answer['remainder']}"
     if explanation.sutra["id"] == "S06":

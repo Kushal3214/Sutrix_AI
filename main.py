@@ -27,6 +27,7 @@ from solvers import (
 	PurnapurnabhyamSolver,
 	CalanaKalanabhyamSolver,
 	VyastiSamastiSolver,
+	SesanyankenacaramenSolver,
 )
 from ui import components
 from ui.copy import build_result_summary
@@ -94,6 +95,12 @@ METHOD_METADATA = {
 		"sutra_id": "S11",
 		"display_name": "Vyaṣṭi-Samaṣṭi",
 	},
+	"S12": {
+		"implementation_method_number": 11,
+		"sutra_number": 12,
+		"sutra_id": "S12",
+		"display_name": "Śeṣāṇyaṅkena Carameṇa",
+	},
 }
 
 METHOD_ORDER = (
@@ -107,6 +114,7 @@ METHOD_ORDER = (
 	("Method 08 — Pūrṇāpūrṇābhyām", "S09"),
 	("Method 09 — Calana-Kalanābhyām", "S10"),
 	("Method 10 — Vyaṣṭi-Samaṣṭi", "S11"),
+	("Method 11 — Śeṣāṇyaṅkena Carameṇa", "S12"),
 )
 IMPLEMENTED_SUTRA_IDS = frozenset(METHOD_METADATA)
 
@@ -313,6 +321,16 @@ def _is_calana_kalanabhyam_applicable(
 	return True, "", None
 
 
+def _is_sesanyankenacaramen_applicable(denominator: int, _unused: int) -> tuple[bool, str, str | None]:
+	if isinstance(denominator, bool) or not isinstance(denominator, int):
+		return False, "S12 requires an integer denominator D for 1/D.", None
+	if denominator <= 1:
+		return False, "S12 applies only to denominators greater than 1 for 1/D.", None
+	if denominator % 2 == 0 or denominator % 5 == 0:
+		return False, "S12 requires a denominator not divisible by 2 or 5 so that 1/D is purely recurring.", None
+	return True, "", None
+
+
 def check_sutra_applicability(
 	sutra_id: str,
 	operand_a: int,
@@ -339,6 +357,8 @@ def check_sutra_applicability(
 		return _is_purnapurnabhyam_applicable(operand_a, operand_b, operand_c)
 	if sutra_id == "S10":
 		return _is_calana_kalanabhyam_applicable(operand_a, operand_b, operand_c, operand_d)
+	if sutra_id == "S12":
+		return _is_sesanyankenacaramen_applicable(operand_a, operand_b)
 	return True, "", None
 
 
@@ -373,6 +393,8 @@ def build_pipeline(sutra_id: str):
 		if sutra_id == "S10"
 		else VyastiSamastiSolver(mathematics)
 		if sutra_id == "S11"
+		else SesanyankenacaramenSolver(mathematics)
+		if sutra_id == "S12"
 		else EkadhikenaPurvenaSolver(mathematics)
 	)
 	return (
@@ -645,6 +667,10 @@ def main() -> None:
 				)
 				st.caption("Example: (x + 7)^4 + (x + 5)^4 = 706")
 				operand_a, operand_b = equation, ""
+			elif sutra_id == "S12":
+				operand_a = st.number_input("Denominator D", min_value=2, step=1, key=first_key)
+				operand_b = 0
+				st.caption("Compute the recurring period of the unit fraction 1/D")
 			elif sutra_id == "S06":
 				label_a, label_p, label_b, label_q = _sunyam_input_labels()
 				equation_columns = st.columns(4)
@@ -732,7 +758,7 @@ def main() -> None:
 			try:
 				solution = (
 					solver.solve(operand_a)
-					if sutra_id == "S11"
+					if sutra_id in ("S11", "S12")
 					else solver.solve(int(operand_a), int(operand_b), int(operand_c), int(operand_d), int(operand_e), int(operand_f))
 					if sutra_id == "S07"
 					else solver.solve(int(operand_a), int(operand_b), int(operand_c), int(operand_d))
@@ -757,12 +783,14 @@ def main() -> None:
 					if sutra_id in ("S07", "S08")
 					else f"factor={final_answer['repeated_factor']} multiplicity={final_answer['multiplicity']}"
 					if sutra_id == "S10"
+					else f"{final_answer['recurring_decimal']} (period {final_answer['period_length']})"
+					if sutra_id == "S12"
 					else f"roots={final_answer['roots']}"
 					if sutra_id in ("S09", "S11")
 					else str(final_answer)
 				)
 				history_operand_a = operand_a if sutra_id == "S11" else int(operand_a)
-				history_operand_b = "" if sutra_id == "S11" else int(operand_b)
+				history_operand_b = "" if sutra_id in ("S11", "S12") else int(operand_b)
 				_record_history_entry(method_label, sutra_id, history_operand_a, history_operand_b, result_text, explanation.verification["verified"])
 			except SolverError as error:
 				st.session_state.pop(solution_key, None)
@@ -780,7 +808,9 @@ def main() -> None:
 			components.render_card_head("A", "AI Explanation (Why this works?)", "Understanding the sutra")
 			components.render_principle_text(last_explanation)
 		else:
-			if sutra_id == "S11":
+			if sutra_id == "S12":
+				st.caption("Enter a denominator D to compute the recurring decimal of 1/D using Śeṣāṇyaṅkena Carameṇa.")
+			elif sutra_id == "S11":
 				st.caption("Enter an equation and select “Solve step-by-step” to generate a source-grounded derivation.")
 			else:
 				st.caption("Enter two numbers and select “Solve step-by-step” to generate a source-grounded derivation.")

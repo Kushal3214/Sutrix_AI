@@ -209,6 +209,11 @@ def render_final_answer(explanation: Explanation) -> None:
         result_value = f"roots = {final_answer['roots']}"
     elif explanation.sutra["id"] in {"S07", "S08"}:
         result_value = f"x = {final_answer['x']}, y = {final_answer['y']}"
+    elif explanation.sutra["id"] == "S12":
+        result_value = (
+            f"{final_answer['recurring_decimal']} "
+            f"(period {final_answer['period_length']}, Caramāṅka {final_answer['caramanka']})"
+        )
     elif isinstance(final_answer, dict):
         result_value = f"Q={final_answer['quotient']} R={final_answer['remainder']}"
     elif explanation.sutra["id"] == "S06":
@@ -235,6 +240,8 @@ def render_verification(explanation: Explanation) -> None:
         else
         f"x = {final_answer['x']}, y = {final_answer['y']}"
         if explanation.sutra["id"] in {"S07", "S08"}
+        else f"{final_answer['recurring_decimal']} (period {final_answer['period_length']})"
+        if explanation.sutra["id"] == "S12"
         else f"Q={final_answer['quotient']} R={final_answer['remainder']}"
         if isinstance(final_answer, dict)
         else f"x = {final_answer}" if explanation.sutra["id"] == "S06" else str(final_answer)
