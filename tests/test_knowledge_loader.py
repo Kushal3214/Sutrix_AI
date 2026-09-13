@@ -106,6 +106,47 @@ def test_required_fields_are_available(knowledge_base: KnowledgeBase) -> None:
     assert sutra.examples
     assert sutra.limitations
     assert sutra.source
+    assert not sutra.input_specification.expected_object
+    assert not sutra.applicability_specification.structural_conditions
+
+
+def test_optional_specifications_load_from_json(tmp_path) -> None:
+    source_path = KnowledgeBase.load().get_sutra("S02")
+    record = {
+        "sutra_id": source_path.sutra_id,
+        "name": source_path.name,
+        "sanskrit": source_path.sanskrit,
+        "transliteration": source_path.transliteration,
+        "translation": source_path.translation,
+        "linguistic_interpretation": source_path.linguistic_interpretation,
+        "mathematical_interpretation": source_path.mathematical_interpretation,
+        "operation": source_path.operations,
+        "applicability": source_path.applicability,
+        "multiplication_cases": source_path.multiplication_cases,
+        "worked_examples": list(source_path.examples),
+        "limitations": source_path.limitations,
+        "source": source_path.source,
+        "input_specification": {
+            "expected_object": "two integers",
+            "input_count": 2,
+            "example": "98 x 97",
+        },
+        "applicability_specification": {
+            "structural_conditions": ["two operands"],
+            "mathematical_conditions": ["operands are close to a base"],
+            "implementation_limitations": ["integer multiplication only"],
+            "explanation": "The method is convenient for this structure.",
+        },
+    }
+    path = tmp_path / "sutra.json"
+    path.write_text(json.dumps(record), encoding="utf-8")
+
+    sutra = KnowledgeBase.load(path).get_sutra("S02")
+
+    assert sutra.input_specification.input_count == 2
+    assert sutra.input_specification.example == "98 x 97"
+    assert sutra.applicability_specification.structural_conditions == ("two operands",)
+    assert sutra.applicability_specification.explanation.startswith("The method")
 
 
 def test_invalid_json_raises_file_error(tmp_path) -> None:

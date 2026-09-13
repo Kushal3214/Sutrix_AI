@@ -1,7 +1,9 @@
 """Structured model for a sutra knowledge record."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any, Mapping
+
+from .specifications import ApplicabilitySpecification, InputSpecification
 
 
 @dataclass(frozen=True)
@@ -22,6 +24,10 @@ class Sutra:
     limitations: Mapping[str, Any]
     source: Mapping[str, Any]
     additional_data: Mapping[str, Any]
+    input_specification: InputSpecification = field(default_factory=InputSpecification)
+    applicability_specification: ApplicabilitySpecification = field(
+        default_factory=ApplicabilitySpecification
+    )
 
     @classmethod
     def from_dict(cls, data: Mapping[str, Any]) -> "Sutra":
@@ -40,6 +46,8 @@ class Sutra:
             "worked_examples",
             "limitations",
             "source",
+            "input_specification",
+            "applicability_specification",
         }
         return cls(
             sutra_id=data["sutra_id"],
@@ -55,6 +63,12 @@ class Sutra:
             examples=tuple(data["worked_examples"]),
             limitations=data["limitations"],
             source=data["source"],
+            input_specification=InputSpecification.from_dict(
+                data.get("input_specification")
+            ),
+            applicability_specification=ApplicabilitySpecification.from_dict(
+                data.get("applicability_specification")
+            ),
             additional_data={
                 key: value for key, value in data.items() if key not in known_fields
             },
