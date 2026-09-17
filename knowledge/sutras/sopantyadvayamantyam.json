@@ -1,0 +1,85 @@
+{
+  "sutra_id": "S13",
+  "name": "Sopantyadvayamantyam",
+  "sanskrit": "सोपान्त्यद्वयमन्त्यम्",
+  "transliteration": "Sopāntyadvayamantyam",
+  "translation": "The ultimate and twice the penultimate.",
+  "source": {
+    "source_id": "SRC001",
+    "title": "Vedic Mathematics",
+    "author": "Bharati Krishna Tirtha",
+    "edition": "1965",
+    "primary_source": true,
+    "chapter": "Chapter XVI — Miscellaneous (Simple) Equations",
+    "printed_pages": [147, 148, 149],
+    "source_note": "The source presents this as SECOND TYPE of special simple equations; no source-supported connection to Gunitasamuccayah Samuccayagunitah is asserted."
+  },
+  "status": "knowledge_stage",
+  "implementation_method_number": 12,
+  "sutra_number": 13,
+  "description": {
+    "summary": "Solve the supported reciprocal equation whose four linear factors form an arithmetic progression.",
+    "mathematical_focus": "Identify A, B, C and D from 1/AB + 1/AC = 1/AD + 1/BC, then apply D + 2C = 0.",
+    "primary_mvp_operation": "sopantyadvayamantyam_reciprocal_equation"
+  },
+  "linguistic_interpretation": {
+    "word_breakdown": [],
+    "overall_meaning": "The ultimate and twice the penultimate.",
+    "source_status": "Source-grounded meaning for the special-equation procedure."
+  },
+  "mathematical_interpretation": {
+    "principle": "For the supported reciprocal structure 1/AB + 1/AC = 1/AD + 1/BC, when A, B, C and D are linear expressions in arithmetic progression, set the last term D plus twice the penultimate term C equal to zero.",
+    "rule": "D + 2C = 0",
+    "source_status": "The special reciprocal-equation rule is source-grounded; exact parsing, factorization, and verification are deterministic implementation checks."
+  },
+  "operation": {
+    "primary": "sopantyadvayamantyam_reciprocal_equation",
+    "related_concept": "special simple reciprocal equations",
+    "supported_mvp": true
+  },
+  "multiplication_cases": {},
+  "applicability": {
+    "primary": "An equation exactly arranged as 1/AB + 1/AC = 1/AD + 1/BC, where A, B, C and D are four distinct linear expressions in arithmetic progression.",
+    "good_cases": [
+      "1/((x+2)(x+3)) + 1/((x+2)(x+4)) = 1/((x+2)(x+5)) + 1/((x+3)(x+4))"
+    ],
+    "required_conditions": ["Exactly two reciprocal terms on each side.", "The denominator arrangement is AB, AC, AD, BC.", "A, B, C and D are distinct linear factors in arithmetic progression.", "No original denominator is zero at the candidate solution."],
+    "rejection_conditions": ["General rational equations.", "Incorrect denominator arrangement.", "Nonlinear or non-factorable denominator expressions.", "Factors not in arithmetic progression."]
+  },
+  "applicability_specification": {
+    "structural_conditions": ["1/AB + 1/AC = 1/AD + 1/BC", "four distinct linear factors"],
+    "mathematical_conditions": ["A, B, C and D form an arithmetic progression", "D + 2C produces a non-constant linear equation"],
+    "rejection_conditions": ["wrong reciprocal denominator arrangement", "non-AP factors", "zero denominator at the candidate solution"],
+    "implementation_limitations": ["Only this source-supported reciprocal equation structure is implemented.", "Only explicit linear-factor products and monic integer-factorable quadratic denominators are accepted."],
+    "explanation": "The implementation identifies factors from their actual reciprocal-term positions before applying the source rule."
+  },
+  "input_specification": {
+    "expected_object": "special reciprocal equation",
+    "input_format": "1/AB + 1/AC = 1/AD + 1/BC",
+    "input_count": 1,
+    "input_structure": "one equation with four reciprocal denominators",
+    "degree": 1,
+    "coefficient_type": "integer linear-factor coefficients",
+    "value_type": "equation text",
+    "example": "1/((x+2)(x+3)) + 1/((x+2)(x+4)) = 1/((x+2)(x+5)) + 1/((x+3)(x+4))",
+    "description": "A source-supported special simple equation with reciprocal products."
+  },
+  "core_algorithm": {
+    "step_1": {"name": "Identify the reciprocal structure", "description": "Read the denominators in their actual AB, AC, AD and BC positions."},
+    "step_2": {"name": "Verify arithmetic progression", "description": "Confirm B-A = C-B = D-C."},
+    "step_3": {"name": "Apply the rule", "formula": "D + 2C = 0"},
+    "step_4": {"name": "Solve", "description": "Solve the resulting linear equation for x."},
+    "step_5": {"name": "Verify", "description": "Substitute the candidate into the original reciprocal equation and require non-zero denominators."}
+  },
+  "worked_examples": [
+    {"expression": "1/((x+2)(x+3)) + 1/((x+2)(x+4)) = 1/((x+2)(x+5)) + 1/((x+3)(x+4))", "result": "x = -13/3", "status": "source_example"},
+    {"expression": "1/(x²+7x+12) + 1/(x²+8x+15) = 1/(x²+9x+18) + 1/(x²+9x+20)", "result": "x = -16/3", "status": "source_example"},
+    {"expression": "1/((2x+1)(3x+2)) + 1/((2x+1)(4x+3)) = 1/((2x+1)(5x+4)) + 1/((3x+2)(4x+3))", "result": "x = -10/13", "status": "source_example"}
+  ],
+  "limitations": {
+    "known_from_source": ["The source places the procedure under a special SECOND TYPE of simple equations.", "The supported rule is D + 2C = 0 for the stated reciprocal structure."],
+    "implementation_restrictions": ["No generic rational-equation solver is used.", "Only the explicit supported denominator arrangement is accepted."],
+    "not_established": ["A connection to Gunitasamuccayah Samuccayagunitah is not asserted for this procedure.", "General reciprocal-equation solving is outside this implementation."]
+  },
+  "verification": {"required": true, "method": "exact rational substitution into the original equation, after confirming every denominator factor is non-zero"}
+}

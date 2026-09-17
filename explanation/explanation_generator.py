@@ -185,6 +185,14 @@ class ExplanationGenerator:
             "apply_caramanka": "Apply Śeṣāṇyaṅkena Carameṇa",
             "construct_recurring_decimal": "Construct the recurring decimal",
             "s12_verification": "Independent verification",
+            "s13_original_equation": "Original equation",
+            "s13_identify_factors": "Identify A, B, C and D",
+            "s13_verify_progression": "Verify arithmetic progression",
+            "s13_identify_last_terms": "Identify last and penultimate terms",
+            "s13_apply_rule": "Apply Sopāntyadvayamantyam",
+            "s13_substitute_terms": "Substitute D and C",
+            "s13_solve_linear": "Solve the linear equation",
+            "s13_verification": "Independent verification",
         }
         return titles.get(operation, fallback)
 
@@ -346,6 +354,22 @@ class ExplanationGenerator:
             return "The quotient digits are concatenated into the recurring period."
         if operation == "s12_verification":
             return "The digits are compared with conventional long division and the repeating block is checked algebraically."
+        if operation == "s13_original_equation":
+            return "The equation is retained in the source-supported reciprocal form."
+        if operation == "s13_identify_factors":
+            return "A, B, C and D are identified from their actual denominator positions, not by heuristic sorting."
+        if operation == "s13_verify_progression":
+            return "The consecutive factor differences are checked exactly before the sutra rule is used."
+        if operation == "s13_identify_last_terms":
+            return "The last term is D and the penultimate term is C."
+        if operation == "s13_apply_rule":
+            return "The source rule sets the last term plus twice the penultimate term equal to zero."
+        if operation == "s13_substitute_terms":
+            return "The identified D and C expressions are substituted into the source rule."
+        if operation == "s13_solve_linear":
+            return "The resulting non-constant linear equation is solved exactly."
+        if operation == "s13_verification":
+            return "The candidate is substituted into every original denominator and both sides of the original reciprocal equation."
         if operation == "identify_divisor":
             return "The divisor is identified as the main divisor component for the supported Parāvartya procedure."
         if operation == "transpose_coefficients":
@@ -399,6 +423,8 @@ class ExplanationGenerator:
             return "Calana-Kalanābhyām applies because a factor common to the cubic and its first differential persists through the successive-differential test."
         if solution.sutra_id == "S11":
             return "Vyaṣṭi-Samaṣṭi applies because the input has two fourth-power binomials centered on one average binomial with equal opposite offsets."
+        if solution.sutra_id == "S13":
+            return "Sopāntyadvayamantyam applies because the reciprocal denominators occur as AB, AC, AD and BC and their four identified linear factors form an arithmetic progression."
         if solution.case == "mixed":
             return "The method applies with signed deviations, including the mixed-sign case."
         return "The method applies because the operands are related to a supported convenient base."

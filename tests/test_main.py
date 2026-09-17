@@ -33,6 +33,41 @@ def test_s12_is_registered_and_routes_the_recurring_decimal_pipeline() -> None:
     assert explanation.verification["verified"] is True
 
 
+def test_s13_is_registered_and_routes_the_special_reciprocal_pipeline() -> None:
+    assert METHOD_METADATA["S13"] == {
+        "implementation_method_number": 12,
+        "sutra_number": 13,
+        "sutra_id": "S13",
+        "display_name": "Sopāntyadvayamantyam",
+    }
+    assert "S13" in IMPLEMENTED_SUTRA_IDS
+    assert ("Method 12 — Sopāntyadvayamantyam", "S13") in METHOD_ORDER
+
+    sanskrit, mathematics, solver, generator = build_pipeline("S13")
+    solution = solver.solve(
+        "1/((x+2)(x+3)) + 1/((x+2)(x+4)) = 1/((x+2)(x+5)) + 1/((x+3)(x+4))"
+    )
+    explanation = generator.generate(sanskrit, mathematics, solution)
+
+    assert mathematics.primary_operation == "sopantyadvayamantyam_reciprocal_equation"
+    assert str(explanation.final_answer) == "-13/3"
+    assert explanation.verification["verified"] is True
+
+
+def test_s13_ui_uses_equation_input_and_rejects_wrong_structure() -> None:
+    app = AppTest.from_file(Path(__file__).parent.parent / "main.py", default_timeout=15)
+    app.session_state["selected_method"] = "Method 12 — Sopāntyadvayamantyam"
+    app.run()
+
+    assert not app.exception
+    assert app.text_input[0].label == "Equation"
+    assert any("147, 148, 149" in item.value for item in app.markdown)
+    app.text_input[0].set_value("1/((x+1)(x+2)) + 1/((x+1)(x+3)) = 1/((x+2)(x+4)) + 1/((x+2)(x+3))")
+    next(item for item in app.button if item.label == "Solve step-by-step").click().run()
+
+    assert "form AD" in app.session_state["error_S13"]
+
+
 def test_s12_ui_applicability_rejects_non_recurring_denominators() -> None:
     assert check_sutra_applicability("S12", 19, 0) == (True, "", None)
     applicable, message, _ = check_sutra_applicability("S12", 20, 0)

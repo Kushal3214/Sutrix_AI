@@ -47,6 +47,11 @@ from .sesanyankenacaramen_solver import (
     SesanyankenacaramenApplicabilityError,
     SesanyankenacaramenSolver,
 )
+from .sopantyadvayamantyam_solver import (
+    SopantyadvayamantyamApplicabilityError,
+    SopantyadvayamantyamSolver,
+    parse_s13_equation,
+)
 
 __all__ = [
     "InvalidOperandError",
@@ -76,4 +81,7 @@ __all__ = [
     "parse_s11_equation",
     "SesanyankenacaramenApplicabilityError",
     "SesanyankenacaramenSolver",
+    "SopantyadvayamantyamApplicabilityError",
+    "SopantyadvayamantyamSolver",
+    "parse_s13_equation",
 ]

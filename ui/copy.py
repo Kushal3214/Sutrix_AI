@@ -30,7 +30,7 @@ def _final_answer_text(explanation: Explanation) -> str:
         )
     if isinstance(final_answer, dict):
         return f"Quotient = {final_answer['quotient']}, Remainder = {final_answer['remainder']}"
-    if explanation.sutra["id"] == "S06":
+    if explanation.sutra["id"] in {"S06", "S13"}:
         return f"x = {final_answer}"
     return str(final_answer)
 

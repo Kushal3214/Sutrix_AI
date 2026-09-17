@@ -216,7 +216,7 @@ def render_final_answer(explanation: Explanation) -> None:
         )
     elif isinstance(final_answer, dict):
         result_value = f"Q={final_answer['quotient']} R={final_answer['remainder']}"
-    elif explanation.sutra["id"] == "S06":
+    elif explanation.sutra["id"] in {"S06", "S13"}:
         result_value = f"x = {final_answer}"
     else:
         result_value = str(final_answer)
@@ -244,7 +244,7 @@ def render_verification(explanation: Explanation) -> None:
         if explanation.sutra["id"] == "S12"
         else f"Q={final_answer['quotient']} R={final_answer['remainder']}"
         if isinstance(final_answer, dict)
-        else f"x = {final_answer}" if explanation.sutra["id"] == "S06" else str(final_answer)
+        else f"x = {final_answer}" if explanation.sutra["id"] in {"S06", "S13"} else str(final_answer)
     )
     verified = verification["verified"]
     match_html = (
@@ -281,7 +281,7 @@ def render_applicability_notes(mathematics) -> None:
 def render_source_and_provenance(sutra: Sutra) -> None:
     render_card_head("9", "Source & Provenance", "Where this knowledge comes from")
     source = sutra.source
-    pages = source.get("pages") or source.get("page")
+    pages = source.get("pages") or source.get("page") or source.get("printed_pages")
     pages_text = ", ".join(str(p) for p in pages) if isinstance(pages, (list, tuple)) else str(pages or "—")
     rows = [
         ("Title", source.get("title", "—")),
