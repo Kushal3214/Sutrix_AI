@@ -8,7 +8,6 @@ from reasoning import MathematicalInterpreter
 from solvers import (
     InvalidOperandError,
     NikhilamSolver,
-    UnsupportedBaseError,
 )
 
 
@@ -38,6 +37,35 @@ def test_supported_nikhilam_cases(
     assert solution.result == expected
     assert solution.base == base
     assert solution.case == case
+    assert solution.verification.verified is True
+
+
+@pytest.mark.parametrize(
+    ("operand_a", "operand_b", "expected", "base", "right_display"),
+    [
+        (9998, 9997, 99950006, 10000, "0006"),
+        (9999, 9998, 99970002, 10000, "0002"),
+        (99998, 99997, 9999500006, 100000, "00006"),
+        (999, 998, 997002, 1000, "002"),
+        (98, 97, 9506, 100, "06"),
+        (102, 103, 10506, 100, "06"),
+        (97, 103, 9991, 100, "91"),
+        (100, 98, 9800, 100, "00"),
+    ],
+)
+def test_dynamic_power_of_ten_bases_preserve_width_and_result(
+    solver, operand_a, operand_b, expected, base, right_display
+) -> None:
+    solution = solver.solve(operand_a, operand_b)
+
+    assert solution.result == expected
+    assert solution.base == base
+    assert solution.right_component_display == right_display
+    assert solution.normalization["right_width"] == len(str(base)) - 1
+    assert solution.steps[0].details["right_component_width"] == len(str(base)) - 1
+    assert solution.steps[0].expression.endswith(
+        f"right-component width = {len(str(base)) - 1} digits"
+    )
     assert solution.verification.verified is True
 
 
@@ -109,6 +137,9 @@ def test_invalid_operands_raise_clear_error(solver, operands) -> None:
         solver.solve(*operands)
 
 
-def test_unsupported_base_situation_raises_clear_error(solver) -> None:
-    with pytest.raises(UnsupportedBaseError, match="No supported base"):
-        solver.solve(10000, 10000)
+def test_solver_selects_dynamic_base_for_exact_five_digit_power(solver) -> None:
+    solution = solver.solve(10000, 10000)
+
+    assert solution.base == 10000
+    assert solution.result == 100000000
+    assert solution.right_component_display == "0000"

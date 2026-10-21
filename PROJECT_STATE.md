@@ -36,3 +36,15 @@
 - Anurupye Shunyamanyat structured reasoning trace, explanation integration, and independent verification of both equations implemented.
 - Anurupye Shunyamanyat is integrated into the main pipeline with six-value equation input handling.
 - Anurupye Shunyamanyat tests pass, including valid cases, applicability rejection, trace validation, verification, explanation, and integration.
+- Yāvadūnam (implementation ID S15; traditional Sutra number 10) is recorded separately from the repository's existing S10 Calana-Kalanābhyām entry.
+- Yāvadūnam supports source-grounded near-base squaring with deficiency/excess adjustment, squared deviation, fixed-width right portion, carry normalization, and independent verification.
+- Yāvadūnam's conservative half-base applicability bound is an implementation scope rule, not a threshold attributed to the source.
+- The 1965 source's Nikhilam-corollary presentation and the separate master-list Sutra number are both preserved in the S15 knowledge record; exact page provenance is not asserted.
+- Yāvadūnam also implements the explicitly source-described near-base cubing construction as three normalized positional portions; the UI exposes it as a separate operation.
+- Guṇitasamuccayaḥ (implementation ID S16; traditional Sutra number 15) uses exact coefficient sums to verify polynomial factor products and includes a separate coefficient-sum factor-indication check.
+- Guṇitasamuccayaḥ completes the missing middle coefficient only for a monic cubic with a user-supplied monic linear factor; it rejects unsupported forms and verifies the candidate by exact coefficient convolution rather than generic factorization.
+- Guṇitasamuccayaḥ is registered as Method 15 with its own knowledge record, solver, explanation trace, and Streamlit operation selector. Its source association with Sopāntyadvayamantyam (#13) is preserved without inventing page-level provenance.
+- Guṇakasamuccayaḥ (implementation ID S17; traditional Sutra #16) is registered separately from S10 and S16 for explicit factor-to-successive-differential relationships.
+- S17 constructs every factor-combination expression from the supplied linear factors, checks any supplied expansion, and independently verifies repeated derivatives with SymPy. Its generalized subset expression and non-monic slope weighting are identified as mathematical inferences rather than verbatim source notation.
+- S17 provenance identifies Chapter XXII — Factorisation & Differential Calculus and its printed start at page 182; no specific worked-example page is claimed.
+- S17 validation completed: 14 dedicated tests passed; the focused S10/S16, knowledge, main/UI integration set passed 75 tests; the complete suite passed 324 tests.

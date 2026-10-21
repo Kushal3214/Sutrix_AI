@@ -137,11 +137,11 @@ class CalanaKalanabhyamSolver:
     def _validate_coefficients(coefficients: tuple[int, ...]) -> None:
         if any(isinstance(value, bool) or not isinstance(value, int) for value in coefficients):
             raise InvalidOperandError(
-                "Calana-Kalanabhyam requires four exact integer coefficients"
+                "S10 requires four integer coefficients (whole numbers); negative values are allowed."
             )
         if coefficients[0] == 0:
             raise CalanaKalanabhyamApplicabilityError(
-                "S10 Calana-Kalanabhyam requires a degree-3 polynomial."
+                "The leading coefficient a must be non-zero because the input must be a cubic (degree-3) polynomial."
             )
 
     @staticmethod
@@ -170,8 +170,8 @@ class CalanaKalanabhyamSolver:
     @staticmethod
     def _not_applicable_message() -> str:
         return (
-            "S10 Calana-Kalanabhyam is not applicable: no repeated linear factor "
-            "was established through the successive-differential procedure."
+            "S10 is not applicable: no repeated linear factor was established "
+            "by the supported successive-differentiation procedure."
         )
 
     @staticmethod

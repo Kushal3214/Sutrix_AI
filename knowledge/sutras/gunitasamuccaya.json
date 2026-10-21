@@ -1,0 +1,142 @@
+{
+  "sutra_id": "S16",
+  "name": "Guṇitasamuccayaḥ",
+  "sanskrit": "गुणितसमुच्चयः",
+  "transliteration": "Guṇitasamuccayaḥ",
+  "translation": "The product of the sum is equal to the sum of the product.",
+  "source": {
+    "source_id": "SRC001",
+    "title": "Vedic Mathematics",
+    "author": "Swami Bharati Krishna Tirtha",
+    "edition": "1965",
+    "primary_source": true,
+    "source_note": "The 1965 text associates the relevant corollary material with Sopāntyadvayamantyam (#13), while Guṇitasamuccayaḥ is Sutra #15 in the master 16-Sutra framework. The association is preserved without asserting page-level provenance."
+  },
+  "status": "knowledge_stage",
+  "implementation_method_number": 15,
+  "sutra_number": 15,
+  "description": {
+    "summary": "Use coefficient sums to verify polynomial products and complete one narrowly supported missing quotient coefficient when a monic linear factor is known.",
+    "mathematical_focus": "For polynomials, the coefficient sum is the value at 1, so the product's coefficient sum equals the product of its factors' coefficient sums.",
+    "primary_mvp_operation": "coefficient_sum_verification"
+  },
+  "linguistic_interpretation": {
+    "word_breakdown": [],
+    "overall_meaning": "The product of the sum is equal to the sum of the product.",
+    "source_status": "The implementation uses the source-associated coefficient-sum relationship and records the master-list Sutra numbering separately."
+  },
+  "mathematical_interpretation": {
+    "principle": "For a polynomial F(x), the sum of its coefficients is F(1). Therefore, if P(x) is the product of factors Fᵢ(x), the coefficient sum of P equals the product of the coefficient sums of the factors. This relation can verify a proposed expansion and, in a constrained case with a known factor, determine a missing quotient coefficient.",
+    "rule": "sum(coefficients(product)) = product(sum(coefficients(factor)))",
+    "source_status": "The coefficient-sum relation is the source-grounded reasoning. Exact coefficient convolution is a separate implementation verification, not a substitute for the Sutra procedure."
+  },
+  "operation": {
+    "primary": "coefficient_sum_verification",
+    "related_concept": "corollary material associated with Sopāntyadvayamantyam",
+    "supported_mvp": true,
+    "secondary_supported_operations": [
+      "known_monic_linear_factor_cubic_completion",
+      "coefficient_sum_factor_indication"
+    ]
+  },
+  "multiplication_cases": {},
+  "applicability": {
+    "primary": "Exact univariate polynomial coefficient-sum verification, or completion of a monic cubic quotient when a monic linear factor x + c with non-zero c is supplied.",
+    "good_cases": [
+      "(x + 1)(x + 2)(x + 3) = x^3 + 6x^2 + 11x + 6",
+      "x^3 + 6x^2 + 11x + 6 with known factor x + 1"
+    ],
+    "required_conditions": [
+      "Polynomial expressions contain rational or integer coefficients and non-negative integer powers of x.",
+      "Factorization verification receives one or more factors and an expanded polynomial.",
+      "Known-factor completion is restricted to a monic cubic and a monic linear factor x + c with non-zero c."
+    ],
+    "rejection_conditions": [
+      "Multivariate expressions, unsupported syntax, or powers above degree 100.",
+      "Generic or unconstrained factorization requests.",
+      "Known-factor completion outside the documented monic cubic and monic linear-factor case."
+    ]
+  },
+  "applicability_specification": {
+    "structural_conditions": [
+      "Univariate polynomial expressions in x.",
+      "For completion, one monic cubic and one known monic linear factor x + c."
+    ],
+    "mathematical_conditions": [
+      "Use exact coefficient sums as evaluation at x = 1.",
+      "Check the proposed expansion independently by exact coefficient convolution.",
+      "Derive the missing quotient middle coefficient from the quotient coefficient sum and known end coefficients."
+    ],
+    "rejection_conditions": [
+      "No generic symbolic factorization.",
+      "No factor completion for unsupported degrees or non-monic inputs."
+    ],
+    "implementation_limitations": [
+      "Polynomial degree is capped at 100.",
+      "Known-factor completion returns a candidate and reports failed exact verification for an incorrect proposed factor."
+    ],
+    "explanation": "The trace separates Guṇitasamuccayaḥ coefficient-sum reasoning from exact expansion verification."
+  },
+  "input_specification": {
+    "expected_object": "polynomial factors and an expanded polynomial, or a monic cubic with a known monic linear factor",
+    "input_format": "factors separated by commas, semicolons, or ×; polynomial expressions use x and non-negative integer powers",
+    "input_count": 2,
+    "input_structure": "coefficient-sum product verification or constrained known-factor completion",
+    "coefficient_type": "exact integers, decimals, or rational numbers",
+    "value_type": "polynomial text",
+    "example": "(x + 1), (x + 2), (x + 3)",
+    "description": "Choose a supported operation and enter exact polynomial expressions."
+  },
+  "core_algorithm": {
+    "step_1": {
+      "name": "Read coefficients",
+      "description": "Parse exact coefficients, retaining absent powers as zero coefficients."
+    },
+    "step_2": {
+      "name": "Sum coefficients",
+      "description": "Evaluate each polynomial at x = 1 by summing its coefficients."
+    },
+    "step_3": {
+      "name": "Apply Guṇitasamuccayaḥ",
+      "formula": "sum(coefficients(product)) = product(sum(coefficients(factor)))"
+    },
+    "step_4": {
+      "name": "Verify the expansion independently",
+      "description": "Multiply exact coefficient arrays and compare every coefficient with the proposed product."
+    },
+    "completion": {
+      "description": "For a monic cubic and supplied monic linear factor, divide the cubic's coefficient sum by the factor's coefficient sum to obtain the quotient sum; derive the missing middle coefficient from the known quotient end coefficients."
+    }
+  },
+  "worked_examples": [
+    {
+      "expression": "(x + 1)(x + 2)(x + 3)",
+      "expanded": "x^3 + 6x^2 + 11x + 6",
+      "coefficient_sum_check": "2 × 3 × 4 = 24; 1 + 6 + 11 + 6 = 24",
+      "status": "implementation_example"
+    },
+    {
+      "expression": "x^3 + 6x^2 + 11x + 6",
+      "known_factor": "x + 1",
+      "quotient": "x^2 + 5x + 6",
+      "status": "constrained_completion_example"
+    }
+  ],
+  "limitations": {
+    "known_from_source": [
+      "The source presents Guṇitasamuccayaḥ in its master framework as Sutra #15.",
+      "The source associates the relevant corollary material with Sopāntyadvayamantyam (#13)."
+    ],
+    "implementation_restrictions": [
+      "No generic symbolic factorization or polynomial equation solving is performed.",
+      "Coefficient completion is limited to a monic cubic with a known monic linear factor."
+    ],
+    "not_established": [
+      "No exact page number is asserted for the source passage."
+    ]
+  },
+  "verification": {
+    "required": true,
+    "method": "compare the Guṇitasamuccayaḥ coefficient-sum invariant and independently multiply exact coefficient arrays"
+  }
+}

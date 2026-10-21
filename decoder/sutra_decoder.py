@@ -29,7 +29,7 @@ class DecodedSutra:
     carry_borrow_padding: Mapping[str, Any]
     core_algorithm: Mapping[str, Any]
     algebraic_basis: Mapping[str, Any]
-    supported_bases: tuple[Any, ...]
+    source_demonstrated_bases: tuple[Any, ...]
     worked_examples: tuple[Mapping[str, Any], ...]
     limitations: Mapping[str, Any]
     source_references: Mapping[str, Any]
@@ -74,8 +74,10 @@ class SutraDecoder:
             carry_borrow_padding=additional_data.get("right_component", {}),
             core_algorithm=additional_data.get("core_algorithm", {}),
             algebraic_basis=additional_data.get("algebraic_basis", {}),
-            supported_bases=tuple(
-                additional_data.get("base_selection", {}).get("supported_bases", ())
+            source_demonstrated_bases=tuple(
+                additional_data.get("base_selection", {}).get(
+                    "source_demonstrated_bases", ()
+                )
             ),
             worked_examples=sutra.examples,
             limitations=limitations,

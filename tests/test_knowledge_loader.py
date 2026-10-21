@@ -16,7 +16,7 @@ def knowledge_base() -> KnowledgeBase:
 
 
 def test_nikhilam_json_loads_successfully(knowledge_base: KnowledgeBase) -> None:
-    assert len(knowledge_base.sutras) == 12
+    assert len(knowledge_base.sutras) == 16
     assert knowledge_base.get_sutra("S02").name.startswith("Nikhilam")
 
 

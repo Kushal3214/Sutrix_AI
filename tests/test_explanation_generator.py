@@ -31,7 +31,9 @@ def test_explanation_for_98_by_97_has_structured_trace(generator_inputs) -> None
     assert explanation.steps[0].step_number == 1
     assert explanation.steps[0].operation == "base_selection"
     assert explanation.steps[0].computed_value == 100
-    assert explanation.steps[0].expression == "base = 100"
+    assert explanation.steps[0].expression == (
+        "base = 100; right-component width = 2 digits"
+    )
     assert explanation.steps[0].status == "calculation"
     assert explanation.final_answer == 9506
 

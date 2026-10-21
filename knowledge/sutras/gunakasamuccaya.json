@@ -1,0 +1,163 @@
+{
+  "sutra_id": "S17",
+  "implementation_id": "S17",
+  "name": "Guṇakasamuccayaḥ",
+  "sanskrit": "गुणकसमुच्चयः",
+  "transliteration": "Guṇakasamuccayaḥ",
+  "translation": "The factor-sum relationship expressed through successive differentials.",
+  "source": {
+    "source_id": "SRC001",
+    "title": "Vedic Mathematics",
+    "author": "Swami Bharati Krishna Tirtha",
+    "edition": "1965",
+    "primary_source": true,
+    "chapter": "Chapter XXII — Factorisation & Differential Calculus",
+    "printed_pages": [182],
+    "source_note": "Chapter XXII begins at printed page 182. This records the chapter start only; no more specific page for the cited examples is asserted.",
+    "source_relationship": "[SOURCE] The chapter relates supplied factors to successive differentials. The compact general formula and non-monic slope weighting are mathematical reconstructions, not claimed as verbatim source notation."
+  },
+  "status": "knowledge_stage",
+  "implementation_method_number": 16,
+  "traditional_number": 16,
+  "sutra_number": 16,
+  "category": "factorisation_and_differential_calculus",
+  "description": {
+    "summary": "For an explicitly supplied product of linear factors, relate each successive differential to the corresponding combinations of the factors.",
+    "mathematical_focus": "Construct factor combinations at every differential order and compare them with repeated differentiation.",
+    "primary_mvp_operation": "factor_differential_relationship"
+  },
+  "linguistic_interpretation": {
+    "word_breakdown": [],
+    "overall_meaning": "A factor-sum relationship expressed through successive differentials.",
+    "source_status": "[SOURCE] Chapter XXII discusses Guṇaka-Samuccaya with factorisation and successive differentiation. This English rendering describes the implemented relationship."
+  },
+  "mathematical_interpretation": {
+    "principle": "For the supported explicitly factorized univariate polynomial, successive differentials are related to sums of products formed from the supplied factors. In the source's monic linear-factor examples, the first differential is the sum formed by omitting one factor, and higher differentials use progressively shorter factor products with the corresponding factorial multiplier.",
+    "rule": "For n supplied linear factors and differential order k, construct k! times the sum over subsets of n-k factors; when slopes are non-unit, multiply each term by the product of the omitted slopes.",
+    "source_status": "[SOURCE] The 1965 text demonstrates the monic factor/differential relationships. [INFERENCE] The generalized subset formula and slope-weighted non-monic form follow from the product rule. [IMPLEMENTATION] They are constructed explicitly and bounded to rational linear factors."
+  },
+  "operation": {
+    "primary": "factor_differential_relationship",
+    "related_concept": "successive differentiation and factorisation",
+    "supported_mvp": true
+  },
+  "multiplication_cases": {},
+  "applicability": {
+    "primary": "A univariate polynomial represented by an explicit product of at least two and at most twelve linear factors in x.",
+    "good_cases": [
+      "(x + 1)(x + 2)",
+      "(x + 1)(x + 2)(x + 3)(x + 4)",
+      "(x + 1)(x + 2)(x + 3)(x + 4)(x + 5)",
+      "(x + 2)(x + 3)(x + 4)(x + 10)",
+      "(2x + 1)(x - 3)"
+    ],
+    "required_conditions": [
+      "The factorized representation is explicitly supplied.",
+      "Every factor is a non-constant univariate linear polynomial with rational coefficients.",
+      "An optional expanded polynomial may be supplied for exact comparison."
+    ],
+    "rejection_conditions": [
+      "Fewer than two or more than twelve factors.",
+      "Univariate factor expressions that are not linear.",
+      "Multivariate, transcendental, malformed, or unsupported expressions.",
+      "An arbitrary polynomial without supplied factorization."
+    ]
+  },
+  "applicability_specification": {
+    "structural_conditions": [
+      "A factorized expression is explicitly available.",
+      "The expression is a product of at least two supported linear factors in x."
+    ],
+    "mathematical_conditions": [
+      "All coefficient arithmetic is exact rational arithmetic.",
+      "Each factor-combination expression is explicitly constructed for every derivative order."
+    ],
+    "rejection_conditions": [
+      "No generic polynomial factorization is attempted.",
+      "Non-polynomial and multivariate inputs are rejected."
+    ],
+    "implementation_limitations": [
+      "At most twelve linear factors and polynomial degree twelve are accepted.",
+      "The source examples are monic; non-monic factors use an explicitly identified product-rule extension with slope weights."
+    ],
+    "explanation": "The trace presents each differential, its constructed factor combination, and an independent SymPy differentiation check."
+  },
+  "input_specification": {
+    "expected_object": "an explicitly factorized univariate polynomial",
+    "input_format": "products of linear factors, e.g. (x+1)*(x+2); optional expanded polynomial",
+    "input_count": 1,
+    "input_structure": "one explicit product of linear factors",
+    "coefficient_type": "exact rational coefficients",
+    "value_type": "polynomial expression",
+    "example": "(x+1)(x+2)(x+3)(x+4)",
+    "description": "Supply the factorized polynomial; an expanded form can be supplied for an additional exact match check."
+  },
+  "core_algorithm": {
+    "step_1": {
+      "name": "Identify factors",
+      "description": "Parse and retain the supplied linear factors without attempting factor discovery."
+    },
+    "step_2": {
+      "name": "Expand product",
+      "description": "Multiply the factor coefficient arrays exactly and compare any user-supplied expanded polynomial."
+    },
+    "step_3": {
+      "name": "Construct factor combination",
+      "description": "At order k, explicitly sum products containing n-k factors, weighted by k! and by omitted slopes when factors are non-monic."
+    },
+    "step_4": {
+      "name": "Compare with differential",
+      "description": "Calculate the differential from polynomial coefficients and compare every coefficient with the factor-combination expression."
+    },
+    "step_5": {
+      "name": "Independent verification",
+      "description": "Use SymPy diff on the supplied factor product and compare each independently differentiated result with the solver's derivative coefficients."
+    }
+  },
+  "worked_examples": [
+    {
+      "expression": "(x+1)(x+2)",
+      "expanded": "x^2 + 3x + 2",
+      "first_differential": "2x + 3",
+      "factor_relationship": "(x+1) + (x+2)",
+      "status": "source_example"
+    },
+    {
+      "expression": "(x+1)(x+2)(x+3)(x+4)",
+      "expanded": "x^4 + 10x^3 + 35x^2 + 50x + 24",
+      "differentials": [
+        "4x^3 + 30x^2 + 70x + 50",
+        "12x^2 + 60x + 70",
+        "24x + 60",
+        "24"
+      ],
+      "status": "source_example"
+    },
+    {
+      "expression": "(x+1)(x+2)(x+3)(x+4)(x+5)",
+      "status": "source_example"
+    },
+    {
+      "expression": "(x+2)(x+3)(x+4)(x+10)",
+      "status": "source_example"
+    }
+  ],
+  "limitations": {
+    "known_from_source": [
+      "Chapter XXII is titled Factorisation & Differential Calculus and begins at printed page 182.",
+      "The source demonstrates the relationship between supplied factor products and successive differentials."
+    ],
+    "implementation_restrictions": [
+      "This is not a generic factorization engine.",
+      "At least two and at most twelve explicit rational linear factors are required.",
+      "The generalized subset notation and slope-weighted non-monic treatment are mathematical reconstructions; they are not claimed as verbatim source procedures."
+    ],
+    "not_established": [
+      "No exact page number beyond the chapter's printed starting page is asserted for the worked examples."
+    ]
+  },
+  "verification": {
+    "required": true,
+    "method": "compare explicit factor combinations with coefficient-derived differentials, then independently compare every order with SymPy diff"
+  }
+}

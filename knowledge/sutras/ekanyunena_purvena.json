@@ -1,0 +1,76 @@
+{
+  "sutra_id": "S14",
+  "name": "Ekanyunena Purvena",
+  "sanskrit": "एकन्यूनेन पूर्वेण",
+  "transliteration": "Ekanyūnena Pūrveṇa",
+  "translation": "By one less than the previous one.",
+  "source": {
+    "source_id": "SRC001",
+    "title": "Vedic Mathematics",
+    "author": "Bharati Krishna Tirtha",
+    "edition": "1965",
+    "primary_source": true,
+    "chapter": "Multiplication chapter — Third Corollary to the Nikhilam Sutra",
+    "source_note": "The master list separately numbers Ekanyūnena Pūrveṇa as Sutra #14."
+  },
+  "status": "knowledge_stage",
+  "implementation_method_number": 13,
+  "sutra_number": 14,
+  "description": {
+    "summary": "Multiply by a multiplier consisting entirely of 9s using Ekanyūna and 9's complements.",
+    "mathematical_focus": "All-9 multiplication only, with separate source-derived procedures for equal, shorter, and longer multiplicands.",
+    "primary_mvp_operation": "all_nines_multiplication"
+  },
+  "linguistic_interpretation": {"word_breakdown": [], "overall_meaning": "By one less than the previous one."},
+  "mathematical_interpretation": {
+    "principle": "For multiplication by 9, 99, 999 and related all-9 multipliers, apply Ekanyūna to the relevant source portion and form the complementary right portion.",
+    "rule": "The multiplier must consist entirely of 9s; retain the right portion at the multiplier's digit width.",
+    "source_status": "The three case procedures are source-derived. Case 3 final positional assembly is a minimal implementation reconstruction of the source intermediates."
+  },
+  "operation": {"primary": "all_nines_multiplication", "related_concept": "Third Corollary to Nikhilam", "supported_mvp": true},
+  "multiplication_cases": {},
+  "applicability": {
+    "primary": "Multiplication where the multiplier is a positive integer made entirely of digit 9.",
+    "good_cases": ["11 x 99", "7 x 99", "43 x 9"],
+    "required_conditions": ["Multiplication only.", "Positive integer multiplicand.", "Multiplier is 9, 99, 999, 9999, or another all-9 positive integer."],
+    "rejection_conditions": ["Multipliers containing any non-9 digit.", "Near-base multipliers such as 98, 97, or 9998.", "Zero, negative, or non-integer inputs."]
+  },
+  "applicability_specification": {
+    "structural_conditions": ["two positive integer multiplication operands", "all-9 multiplier"],
+    "mathematical_conditions": ["multiplier = 10^n - 1 for positive integer n"],
+    "rejection_conditions": ["multiplier contains a digit other than 9", "non-positive multiplicand"],
+    "implementation_limitations": ["No arbitrary near-base multipliers.", "No division, equation solving, or recurring-decimal applications."],
+    "explanation": "The implementation is restricted to the demonstrated all-9 multiplication procedure."
+  },
+  "input_specification": {
+    "expected_object": "two positive integers",
+    "input_format": "multiplicand x all-9 multiplier",
+    "input_count": 2,
+    "input_structure": "multiplication operands",
+    "coefficient_type": "integer",
+    "value_type": "positive integer",
+    "example": "79 x 999",
+    "description": "The second input must contain only digit 9."
+  },
+  "core_algorithm": {
+    "step_1": {"name": "Count multiplier digits", "description": "Let n be the number of 9s in the multiplier."},
+    "step_2": {"name": "Select case", "description": "Compare multiplicand digit count with n."},
+    "step_3": {"name": "Apply Ekanyūna", "description": "Subtract one from the whole padded multiplicand or the right source portion as required by the case."},
+    "step_4": {"name": "Complement", "description": "Form the 9's complement and retain exactly n right-hand digits."},
+    "step_5": {"name": "Assemble and verify", "description": "Use the source portions; Case 3 uses minimal positional reconstruction for final numeric assembly."}
+  },
+  "worked_examples": [
+    {"expression": "11 x 99", "result": "1089", "status": "source_example"},
+    {"expression": "979 x 999", "result": "978021", "status": "source_example"},
+    {"expression": "7 x 99", "result": "693", "status": "source_example"},
+    {"expression": "79 x 999", "result": "78921", "status": "source_example"},
+    {"expression": "43 x 9", "result": "387", "status": "source_example"},
+    {"expression": "122 x 9", "result": "1098", "status": "source_example"}
+  ],
+  "limitations": {
+    "known_from_source": ["This is the Third Corollary to the Nikhilam Sutra in the multiplication context.", "The demonstrated scope uses all-9 multipliers."],
+    "implementation_restrictions": ["Only multiplication by positive all-9 multipliers is accepted.", "Case 3 final numeric assembly is a minimal positional reconstruction."],
+    "not_established": ["Arbitrary near-base multipliers are not supported.", "The passing 1/137 recurring-decimal reference is not implemented."]
+  },
+  "verification": {"required": true, "method": "independent ordinary integer multiplication"}
+}

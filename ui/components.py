@@ -12,8 +12,12 @@ is exposed by the backend today.
 from __future__ import annotations
 
 from html import escape
+from fractions import Fraction
+import re
+from typing import Any
 
 import streamlit as st
+from sympy import Basic
 
 from explanation import Explanation
 from knowledge import KnowledgeBase
@@ -153,6 +157,34 @@ def render_mathematical_interpretation(mathematics) -> None:
         st.markdown(f'<ul class="sx-list">{items}</ul>', unsafe_allow_html=True)
 
 
+def render_s10_input_requirements() -> None:
+    st.markdown(
+        '<div class="sx-list-label">Input Requirements</div>'
+        '<div class="sx-overall-meaning">'
+        '<div class="sx-overall-meaning-label">Supported form</div>'
+        '<div class="sx-overall-meaning-text">ax³ + bx² + cx + d = 0</div>'
+        "</div>"
+        '<table class="sx-table">'
+        "<tr><td class='sx-key'>a</td><td>Coefficient of x³; must be non-zero.</td></tr>"
+        "<tr><td class='sx-key'>b</td><td>Coefficient of x².</td></tr>"
+        "<tr><td class='sx-key'>c</td><td>Coefficient of x.</td></tr>"
+        "<tr><td class='sx-key'>d</td><td>Constant term.</td></tr>"
+        "</table>"
+        '<div class="sx-step-explanation">Enter integer coefficients (whole numbers); negative values are allowed.</div>'
+        '<div class="sx-overall-meaning">'
+        '<div class="sx-overall-meaning-label">Worked example</div>'
+        '<div class="sx-overall-meaning-text">x³ − 4x² + 5x − 2 = 0</div>'
+        '<table class="sx-word-table"><thead><tr>'
+        "<th>a</th><th>b</th><th>c</th><th>d</th>"
+        "</tr></thead><tbody><tr>"
+        "<td>1</td><td>-4</td><td>5</td><td>-2</td>"
+        "</tr></tbody></table>"
+        "</div>"
+        '<div class="sx-step-explanation">This implementation supports exact cubic polynomials with integer coefficients only when its successive-differentiation procedure establishes a repeated linear factor. Not every cubic polynomial satisfies this condition.</div>',
+        unsafe_allow_html=True,
+    )
+
+
 # ---------------------------------------------------------------------------
 # Column 2: solve panel + step-by-step solution.
 # ---------------------------------------------------------------------------
@@ -174,12 +206,13 @@ def render_steps(explanation: Explanation, format_step) -> None:
     for step in explanation.steps:
         expression, computed = format_step(step)
         tag_html = f'<div class="sx-step-tag">{escape(computed)}</div>' if computed else ""
+        expression_html = escape(expression).replace("&lt;br&gt;", "<br>")
         st.markdown(
             f'<div class="sx-step"><div class="sx-step-top">'
             f'<div class="sx-step-left"><span class="sx-step-number">{step.step_number}</span>'
             f'<span class="sx-step-title">{escape(step.title)}</span></div>'
             f"{tag_html}</div>"
-            f'<div class="sx-step-expr">{expression}</div>'
+            f'<div class="sx-step-expr">{expression_html}</div>'
             f'<div class="sx-step-explanation">{escape(step.explanation)}</div></div>',
             unsafe_allow_html=True,
         )
@@ -198,6 +231,70 @@ def render_principle_text(explanation: Explanation) -> None:
     )
 
 
+def format_display_value(value: Any) -> str:
+    """Format solver values as readable mathematics instead of Python reprs."""
+    if value is None:
+        return "—"
+    if isinstance(value, bool):
+        return "Yes" if value else "No"
+    if isinstance(value, Fraction):
+        return str(value.numerator) if value.denominator == 1 else f"{value.numerator}/{value.denominator}"
+    if isinstance(value, complex):
+        real = _format_real(value.real)
+        imaginary = _format_real(abs(value.imag))
+        if value.imag == 0:
+            return real
+        if value.real == 0:
+            return f"{'-' if value.imag < 0 else ''}{imaginary}i"
+        return f"{real} {'-' if value.imag < 0 else '+'} {imaginary}i"
+    if isinstance(value, Basic):
+        return _format_math_text(str(value))
+    if isinstance(value, str):
+        return value
+    expression = getattr(value, "expression", None)
+    if isinstance(expression, str):
+        return _format_math_text(expression)
+    display = getattr(value, "display", None)
+    if callable(display):
+        return str(display())
+    if isinstance(value, dict):
+        return "; ".join(
+            f"{str(key).replace('_', ' ').capitalize()}: {format_display_value(item)}"
+            for key, item in value.items()
+        )
+    if isinstance(value, (tuple, list)):
+        return ", ".join(format_display_value(item) for item in value)
+    return str(value)
+
+
+def _format_real(value: float) -> str:
+    rounded = round(value)
+    return str(rounded) if abs(value - rounded) < 1e-10 else f"{value:.8g}"
+
+
+def _format_math_text(value: str) -> str:
+    value = re.sub(r"sqrt\(-([^()]*)\)", r"i√\1", value)
+    return value.replace("sqrt(", "√(").replace("**", "^")
+
+
+def _format_s11_roots(roots: Any) -> str:
+    real_roots = []
+    complex_roots = []
+    for root in roots:
+        numeric_value = getattr(root, "numeric_value", 0)
+        formatted_root = format_display_value(root)
+        if getattr(numeric_value, "imag", 0) == 0:
+            real_roots.append(formatted_root)
+        else:
+            complex_roots.append(formatted_root)
+    groups = []
+    if real_roots:
+        groups.append(f"Real roots: {', '.join(real_roots)}")
+    if complex_roots:
+        groups.append(f"Complex roots: {', '.join(complex_roots)}")
+    return "\n".join(groups)
+
+
 def render_final_answer(explanation: Explanation) -> None:
     final_answer = explanation.final_answer
     if explanation.sutra["id"] == "S10":
@@ -205,8 +302,10 @@ def render_final_answer(explanation: Explanation) -> None:
             f"{final_answer['repeated_factor']}^{final_answer['multiplicity']} "
             f"× {final_answer['residual_factor']}"
         )
-    elif explanation.sutra["id"] in {"S09", "S11"}:
-        result_value = f"roots = {final_answer['roots']}"
+    elif explanation.sutra["id"] == "S11":
+        result_value = _format_s11_roots(final_answer["roots"])
+    elif explanation.sutra["id"] == "S09":
+        result_value = f"roots = {format_display_value(final_answer['roots'])}"
     elif explanation.sutra["id"] in {"S07", "S08"}:
         result_value = f"x = {final_answer['x']}, y = {final_answer['y']}"
     elif explanation.sutra["id"] == "S12":
@@ -214,16 +313,23 @@ def render_final_answer(explanation: Explanation) -> None:
             f"{final_answer['recurring_decimal']} "
             f"(period {final_answer['period_length']}, Caramāṅka {final_answer['caramanka']})"
         )
-    elif isinstance(final_answer, dict):
-        result_value = f"Q={final_answer['quotient']} R={final_answer['remainder']}"
+    elif explanation.sutra["id"] == "S04":
+        result_value = format_display_value(final_answer)
     elif explanation.sutra["id"] in {"S06", "S13"}:
-        result_value = f"x = {final_answer}"
+        result_value = f"x = {format_display_value(final_answer)}"
     else:
-        result_value = str(final_answer)
+        result_value = format_display_value(final_answer)
     render_card_head("6", "Result", "Computed output")
+    answer_value_class = (
+        "sx-answer-value sx-answer-value-s09"
+        if explanation.sutra["id"] == "S09"
+        else "sx-answer-value sx-answer-value-compact"
+        if explanation.sutra["id"] == "S11"
+        else "sx-answer-value"
+    )
     st.markdown(
         f'<div class="sx-answer"><div class="sx-answer-label">Final Answer</div>'
-        f'<div class="sx-answer-value">{escape(result_value)}</div></div>',
+        f'<div class="{answer_value_class}">{escape(result_value)}</div></div>',
         unsafe_allow_html=True,
     )
 
@@ -235,33 +341,43 @@ def render_verification(explanation: Explanation) -> None:
         f"{final_answer['repeated_factor']}^{final_answer['multiplicity']} × {final_answer['residual_factor']}"
         if explanation.sutra["id"] == "S10"
         else
-        f"roots = {final_answer['roots']}"
-        if explanation.sutra["id"] in {"S09", "S11"}
+        f"roots = {format_display_value(final_answer['roots'])}"
+        if explanation.sutra["id"] == "S09"
+        else
+        _format_s11_roots(final_answer["roots"])
+        if explanation.sutra["id"] == "S11"
         else
         f"x = {final_answer['x']}, y = {final_answer['y']}"
         if explanation.sutra["id"] in {"S07", "S08"}
         else f"{final_answer['recurring_decimal']} (period {final_answer['period_length']})"
         if explanation.sutra["id"] == "S12"
-        else f"Q={final_answer['quotient']} R={final_answer['remainder']}"
+        else format_display_value(final_answer)
         if isinstance(final_answer, dict)
-        else f"x = {final_answer}" if explanation.sutra["id"] in {"S06", "S13"} else str(final_answer)
+        else f"x = {format_display_value(final_answer)}" if explanation.sutra["id"] in {"S06", "S13"} else format_display_value(final_answer)
     )
     verified = verification["verified"]
     match_html = (
         '<span class="sx-match-yes">✓ Yes</span>' if verified else '<span class="sx-match-no">✗ No</span>'
     )
-    render_card_head("7", "Verification", "Cross-check with an independently computed result")
+    render_card_head(
+        "7",
+        "Mathematical Validation",
+        "Cross-check with an independently computed result",
+    )
     rows = (
         f"<tr><td class='sx-key'>Sutrix AI (using sutra)</td><td class='sx-val-accent'>{escape(primary_result)}</td></tr>"
-        f"<tr><td class='sx-key'>Independent check</td><td class='sx-val-accent'>{escape(str(verification['result']))}</td></tr>"
+        f"<tr><td class='sx-key'>Mathematical validation</td><td class='sx-val-accent'>{escape(format_display_value(verification['result']))}</td></tr>"
         f"<tr><td class='sx-key'>Match</td><td>{match_html}</td></tr>"
     )
-    st.markdown(f'<table class="sx-table">{rows}</table>', unsafe_allow_html=True)
+    st.markdown(
+        f'<table class="sx-table sx-validation-table">{rows}</table>',
+        unsafe_allow_html=True,
+    )
     strip_class = "sx-verified-strip" if verified else "sx-not-verified-strip"
     strip_text = (
-        f"✓ Verified via: {escape(verification['expression'])}"
+        f"✓ Verified via: {escape(format_display_value(verification['expression']))}"
         if verified
-        else f"✗ Verification did not match: {escape(verification['expression'])}"
+        else f"✗ Verification did not match: {escape(format_display_value(verification['expression']))}"
     )
     st.markdown(f'<div class="{strip_class}">{strip_text}</div>', unsafe_allow_html=True)
 

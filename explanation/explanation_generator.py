@@ -68,6 +68,10 @@ class ExplanationGenerator:
                     "caramanka": solution.caramanka,
                 }
                 if solution.operation == "recurring_decimal"
+                else solution.normalization["answer"]
+                if solution.sutra_id == "S16"
+                else solution.normalization["result"]
+                if solution.sutra_id == "S17"
                 else solution.result
             ),
             verification={
@@ -193,6 +197,43 @@ class ExplanationGenerator:
             "s13_substitute_terms": "Substitute D and C",
             "s13_solve_linear": "Solve the linear equation",
             "s13_verification": "Independent verification",
+            "s14_input": "Identify multiplication",
+            "s14_multiplier_width": "Count multiplier nines",
+            "s14_select_case": "Select digit-length case",
+            "s14_padding": "Pad multiplicand",
+            "s14_split": "Split multiplicand",
+            "s14_ekanyuna": "Apply Ekanyūna",
+            "s14_left_portion": "Calculate left portion",
+            "s14_complement": "Take 9's complement",
+            "s14_assemble": "Assemble result",
+            "s14_verification": "Independent verification",
+            "s17_input_factors": "Identify supplied factors",
+            "s17_expand_product": "Expand the supplied factors",
+            "s17_compare_expansion": "Compare the supplied expansion",
+            "s17_differential": "Calculate successive differential",
+            "s17_factor_combination": "Construct factor relationship",
+            "s17_relationship_verification": "Verify factor relationship",
+            "s17_sympy_verification": "Independent SymPy verification",
+            "s17_final_verification": "Final verification",
+            "s15_input": "Input number",
+            "s15_base": "Select the power-of-ten base",
+            "s15_deviation": "Find the deficiency or excess",
+            "s15_adjustment": "Adjust the number",
+            "s15_square_deviation": "Square the deviation",
+            "s15_normalization": "Normalize the right portion",
+            "s15_assembly": "Assemble the portions",
+            "s15_result": "Yāvadūnam result",
+            "s15_verification": "Independent verification",
+            "s15_cube_input": "Input number",
+            "s15_cube_base": "Select the base",
+            "s15_cube_deviation": "Find the deficiency or excess",
+            "s15_cube_adjustment": "Adjust the first portion",
+            "s15_cube_middle": "Form the middle portion",
+            "s15_cube_right": "Form the right portion",
+            "s15_cube_normalization": "Normalize the portions",
+            "s15_cube_assembly": "Assemble the portions",
+            "s15_cube_result": "Yāvadūnam cube result",
+            "s15_cube_verification": "Independent verification",
         }
         return titles.get(operation, fallback)
 
@@ -203,7 +244,12 @@ class ExplanationGenerator:
         mathematics: MathematicalInterpretation,
     ) -> str:
         if operation == "base_selection":
-            return "The solver selected this source-supported power-of-ten base for both operands."
+            return (
+                f"The solver selected power-of-ten base {solution.base} with a "
+                f"{solution.normalization['right_width']}-digit right component. "
+                "The source demonstrates the power-of-ten pattern; larger bases "
+                "are an implementation extension."
+            )
         if operation == "subtraction":
             return (
                 f"Operand A is {solution.deviation_a:+d} from the base and operand B is "
@@ -370,6 +416,155 @@ class ExplanationGenerator:
             return "The resulting non-constant linear equation is solved exactly."
         if operation == "s13_verification":
             return "The candidate is substituted into every original denominator and both sides of the original reciprocal equation."
+        if operation == "s14_input":
+            return "The source-supported operation is multiplication by an all-9 multiplier."
+        if operation == "s14_multiplier_width":
+            return "The number of nines fixes the width retained by the right-hand portion."
+        if operation == "s14_select_case":
+            return "The source procedure depends on how the multiplicand digit count compares with the multiplier digit count."
+        if operation == "s14_padding":
+            return "The shorter multiplicand is left-padded with zeroes to the multiplier width before applying the procedure."
+        if operation == "s14_split":
+            return "The longer multiplicand is split into its excess left part and its right source part at the multiplier width."
+        if operation == "s14_ekanyuna":
+            return "Ekanyūna takes one less than the source portion specified by the selected case."
+        if operation == "s14_left_portion":
+            return "For Case 3, the excess part is subtracted from the Ekanyūna right source portion."
+        if operation == "s14_complement":
+            return "The 9's complement is retained at the exact multiplier width, including leading zeroes."
+        if operation == "s14_assemble":
+            return "The source-derived portions are assembled into the final product; Case 3 uses the stated minimal positional reconstruction."
+        if operation == "s14_verification":
+            return "The assembled product is independently checked with ordinary multiplication."
+        if operation == "s15_input":
+            return "This is the positive integer to be squared using Yāvadūnam."
+        if operation == "s15_base":
+            return (
+                f"The selected practical power-of-ten base is {solution.base}; "
+                "the solver chooses by relative deviation."
+            )
+        if operation == "s15_deviation":
+            if solution.case == "below_base":
+                return (
+                    f"The number is below {solution.base}, so its deficiency is "
+                    f"{solution.normalization['deviation_magnitude']}."
+                )
+            if solution.case == "above_base":
+                return (
+                    f"The number is above {solution.base}, so its excess is "
+                    f"{solution.normalization['deviation_magnitude']}."
+                )
+            return "The input equals the selected base, so its deficiency or excess is zero."
+        if operation == "s15_adjustment":
+            if solution.case == "below_base":
+                return "Reduce the number by its deficiency to form the left portion."
+            if solution.case == "above_base":
+                return "Increase the number by its excess to form the left portion."
+            return "At the exact base, the left portion remains the base."
+        if operation == "s15_square_deviation":
+            return (
+                f"Square the {solution.normalization['deviation_name']}; "
+                "this forms the right portion."
+            )
+        if operation == "s15_normalization":
+            width = solution.normalization["right_width"]
+            carry = solution.normalization["carry"]
+            if carry:
+                return (
+                    f"The base gives a {width}-digit right portion. Carry {carry} "
+                    "from the squared deviation into the left portion."
+                )
+            if solution.normalization["padding_applied"]:
+                return (
+                    f"Pad the right portion to exactly {width} digits, as determined "
+                    "by the selected base."
+                )
+            return f"Keep the right portion at the base-defined width of {width} digits."
+        if operation == "s15_assembly":
+            return "Join the normalized left portion and fixed-width right portion."
+        if operation == "s15_result":
+            return "This is the result produced by the Yāvadūnam adjustment and squared-deviation steps."
+        if operation == "s15_verification":
+            return "The sutra result is independently checked using ordinary integer squaring."
+        if operation == "s15_cube_input":
+            return "This is the positive integer to be cubed using Yāvadūnam."
+        if operation == "s15_cube_base":
+            return (
+                f"The selected practical power-of-ten base is {solution.base}; "
+                "the solver chooses by relative deviation."
+            )
+        if operation == "s15_cube_deviation":
+            if solution.deviation_a < 0:
+                return (
+                    f"The number is below {solution.base}; its deficiency is "
+                    f"{solution.normalization['deviation_magnitude']}."
+                )
+            if solution.deviation_a > 0:
+                return (
+                    f"The number is above {solution.base}; its excess is "
+                    f"{solution.normalization['deviation_magnitude']}."
+                )
+            return "The input equals the selected base, so its deviation is zero."
+        if operation == "s15_cube_adjustment":
+            return "Adjust the number by twice its signed deviation for the first portion."
+        if operation == "s15_cube_middle":
+            return "Three times the squared deviation forms the middle portion."
+        if operation == "s15_cube_right":
+            return "The signed cube of the deviation forms the right portion."
+        if operation == "s15_cube_normalization":
+            return (
+                f"Normalize each portion to the base-defined width of "
+                f"{solution.normalization['right_width']} digits, propagating carries."
+            )
+        if operation == "s15_cube_assembly":
+            return "Join the normalized left, middle, and right portions."
+        if operation == "s15_cube_result":
+            return "This is the result produced by the three Yāvadūnam cube portions."
+        if operation == "s15_cube_verification":
+            return "The sutra result is independently checked using ordinary integer cubing."
+        if operation == "s17_input_factors":
+            return "These are the explicitly supplied linear factors; S17 does not discover factors from an arbitrary polynomial."
+        if operation == "s17_expand_product":
+            return "The factor arrays are multiplied exactly to obtain the polynomial."
+        if operation == "s17_compare_expansion":
+            return "An optional expanded polynomial is compared coefficient by coefficient with the supplied factor product."
+        if operation == "s17_differential":
+            return "Differentiate the expanded polynomial using exact coefficient arithmetic."
+        if operation == "s17_factor_combination":
+            return "Construct the corresponding sum of products of the supplied factors; for non-monic factors, omitted slopes weight each term."
+        if operation == "s17_relationship_verification":
+            return "The explicit factor-combination polynomial is compared with the corresponding differential."
+        if operation == "s17_sympy_verification":
+            return "SymPy independently differentiates the supplied factor product and checks this differential."
+        if operation == "s17_final_verification":
+            return "The factorization, every factor-combination relationship, and every independent SymPy derivative must agree."
+        if operation.startswith("s16_"):
+            explanations = {
+                "s16_input": "The stated polynomial factors and expanded polynomial are parsed as exact coefficient arrays.",
+                "s16_factor_coefficients": "Missing powers are retained with zero coefficients before summing.",
+                "s16_factor_sum": "A factor's coefficient sum is its value at x = 1.",
+                "s16_factor_sum_product": "Guṇitasamuccayaḥ multiplies the coefficient sums of the proposed factors.",
+                "s16_polynomial_coefficients": "The expanded polynomial is read as an exact coefficient sequence, including zero coefficients.",
+                "s16_polynomial_sum": "The sum of these coefficients is the value of the expanded polynomial at x = 1.",
+                "s16_compare_sums": "The Sutra's coefficient-sum invariant is checked separately from the exact expansion.",
+                "s16_exact_expansion": "Exact coefficient convolution checks every power so a matching sum cannot hide an incorrect expansion.",
+                "s16_verification_result": "Both the coefficient-sum relation and exact expanded polynomial must agree.",
+                "s16_input_polynomial": "The input polynomial is normalized without changing its exact rational coefficients.",
+                "s16_coefficient_sum": "Evaluating the polynomial at 1 is equivalent to adding its coefficients.",
+                "s16_x_minus_one": "A zero coefficient sum means P(1) = 0 and indicates x - 1 as a factor.",
+                "s16_x_plus_one": "Evaluating at -1 tests whether x + 1 is a factor.",
+                "s16_coefficient_sum_result": "The result reports the coefficient sum and the corresponding linear-factor indications.",
+                "s16_completion_input": "The input is restricted to a monic cubic for this completion procedure.",
+                "s16_known_factor": "The supplied monic linear factor is used as known information, not discovered by generic factorization.",
+                "s16_quotient_sum": "Guṇitasamuccayaḥ determines the quotient's coefficient sum from the cubic and known-factor sums.",
+                "s16_quotient_end_coefficients": "The quotient's leading and constant coefficients follow from the monic cubic and constant terms.",
+                "s16_missing_coefficient": "Subtracting the known end coefficients from the quotient sum gives the missing middle coefficient.",
+                "s16_construct_quotient": "The derived coefficients form the only quotient candidate produced by this constrained procedure.",
+                "s16_completion_verification": "The candidate is accepted only if exact multiplication reproduces the supplied cubic.",
+            }
+            return explanations.get(
+                operation, "This step applies the source-associated coefficient-sum procedure."
+            )
         if operation == "identify_divisor":
             return "The divisor is identified as the main divisor component for the supported Parāvartya procedure."
         if operation == "transpose_coefficients":
@@ -425,6 +620,39 @@ class ExplanationGenerator:
             return "Vyaṣṭi-Samaṣṭi applies because the input has two fourth-power binomials centered on one average binomial with equal opposite offsets."
         if solution.sutra_id == "S13":
             return "Sopāntyadvayamantyam applies because the reciprocal denominators occur as AB, AC, AD and BC and their four identified linear factors form an arithmetic progression."
+        if solution.sutra_id == "S14":
+            return "Ekanyūnena Pūrveṇa applies because the multiplier consists entirely of digit 9."
+        if solution.sutra_id == "S15":
+            operation_name = "cubing" if solution.operation == "cubing" else "squaring"
+            return (
+                f"Yāvadūnam applies to this near-base {operation_name}: {solution.operand_a} "
+                f"uses base {solution.base} with {solution.normalization['deviation_name']} "
+                f"{solution.normalization['deviation_magnitude']}."
+            )
+        if solution.sutra_id == "S16":
+            mode = solution.normalization["mode"]
+            if mode == "factorization_verification":
+                return (
+                    "Guṇitasamuccayaḥ compares the product of the factor coefficient "
+                    "sums with the expanded polynomial's coefficient sum; exact "
+                    "multiplication is checked separately."
+                )
+            if mode == "coefficient_sum_check":
+                return (
+                    "For a univariate polynomial, the coefficient sum equals P(1), "
+                    "so a zero sum indicates x - 1 as a factor."
+                )
+            return (
+                "This source-associated corollary is applied only to the supplied "
+                "monic cubic and known monic linear factor; it does not perform "
+                "generic factorization."
+            )
+        if solution.sutra_id == "S17":
+            return (
+                "Guṇakasamuccayaḥ is applied to the explicitly supplied product "
+                "of linear factors, relating those factors to successive "
+                "differentials. No generic factorization is attempted."
+            )
         if solution.case == "mixed":
             return "The method applies with signed deviations, including the mixed-sign case."
         return "The method applies because the operands are related to a supported convenient base."

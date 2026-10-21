@@ -39,7 +39,7 @@ def test_multiplication_cases_are_available(decoder: SutraDecoder) -> None:
     assert decoded.above_base_multiplication_case["description"]
     assert decoded.mixed_multiplication_case["description"]
     assert decoded.carry_borrow_padding["padding_required"] is True
-    assert decoded.supported_bases == (10, 100, 1000)
+    assert decoded.source_demonstrated_bases == (10, 100, 1000)
 
 
 def test_source_references_are_available(decoder: SutraDecoder) -> None:

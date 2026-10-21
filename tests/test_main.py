@@ -12,6 +12,7 @@ from main import (
     check_sutra_applicability,
     format_step_presentation,
 )
+from ui.styles import base_css
 
 
 def test_s12_is_registered_and_routes_the_recurring_decimal_pipeline() -> None:
@@ -52,6 +53,39 @@ def test_s13_is_registered_and_routes_the_special_reciprocal_pipeline() -> None:
     assert mathematics.primary_operation == "sopantyadvayamantyam_reciprocal_equation"
     assert str(explanation.final_answer) == "-13/3"
     assert explanation.verification["verified"] is True
+
+
+def test_s14_is_registered_and_routes_the_all_nines_pipeline() -> None:
+    assert METHOD_METADATA["S14"] == {
+        "implementation_method_number": 13,
+        "sutra_number": 14,
+        "sutra_id": "S14",
+        "display_name": "Ekanyūnena Pūrveṇa",
+    }
+    assert "S14" in IMPLEMENTED_SUTRA_IDS
+    assert ("Method 13 — Ekanyūnena Pūrveṇa", "S14") in METHOD_ORDER
+
+    sanskrit, mathematics, solver, generator = build_pipeline("S14")
+    solution = solver.solve(43, 9)
+    explanation = generator.generate(sanskrit, mathematics, solution)
+
+    assert mathematics.primary_operation == "all_nines_multiplication"
+    assert explanation.final_answer == 387
+    assert explanation.verification["verified"] is True
+
+
+def test_s14_ui_rejects_a_non_all_nines_multiplier() -> None:
+    app = AppTest.from_file(Path(__file__).parent.parent / "main.py", default_timeout=15)
+    app.session_state["selected_method"] = "Method 13 — Ekanyūnena Pūrveṇa"
+    app.run()
+
+    assert not app.exception
+    assert [widget.label for widget in app.number_input] == ["Multiplicand", "All-9 multiplier"]
+    app.number_input[0].set_value(11)
+    app.number_input[1].set_value(98)
+    next(item for item in app.button if item.label == "Solve step-by-step").click().run()
+
+    assert "entirely of digit 9" in app.session_state["error_S14"]
 
 
 def test_s13_ui_uses_equation_input_and_rejects_wrong_structure() -> None:
@@ -287,12 +321,205 @@ def test_anurupye_applicability_uses_exact_proportionality() -> None:
     assert "not proportional" in invalid_message
 
 
+def test_anurupye_ui_shows_input_requirements_without_initial_validation() -> None:
+    app = AppTest.from_file(Path(__file__).parent.parent / "main.py")
+    app.session_state["selected_method"] = "Method 06 — Anurupye Shunyamanyat"
+    app.run()
+
+    assert not app.exception
+    assert not app.warning
+    markdown = "\n".join(item.value for item in app.markdown)
+    assert "Input Requirements" in markdown
+    assert "ax + by = c" in markdown
+    assert "dx + ey = f" in markdown
+    assert "af = cd" in markdown
+    assert "bd ≠ ae" in markdown
+    assert "must not be fully proportional" in markdown
+    assert "2x + 3y = 10" in markdown
+    assert "4x + 5y = 20" in markdown
+
+
+def test_anurupye_ui_shows_condition_comparison_only_after_invalid_solve() -> None:
+    app = AppTest.from_file(Path(__file__).parent.parent / "main.py")
+    app.session_state["selected_method"] = "Method 06 — Anurupye Shunyamanyat"
+    app.run()
+    for widget, value in zip(app.number_input, (2, 3, 10, 4, 5, 21)):
+        widget.set_value(value)
+    app.run()
+
+    assert not app.exception
+    assert not app.warning
+    next(
+        button for button in app.button if button.label == "Solve step-by-step"
+    ).click().run()
+
+    assert not app.exception
+    assert len(app.warning) == 1
+    assert "Required: a × f = c × d." in app.warning[0].value
+    assert "2 × 21 = 42; 10 × 4 = 40." in app.warning[0].value
+    assert "Could not solve this input" not in "\n".join(
+        item.value for item in app.markdown
+    )
+    assert "solution_S07" not in app.session_state
+
+
+def test_anurupye_ui_correction_clears_warning_and_runs_solver() -> None:
+    app = AppTest.from_file(Path(__file__).parent.parent / "main.py")
+    app.session_state["selected_method"] = "Method 06 — Anurupye Shunyamanyat"
+    app.run()
+    for widget, value in zip(app.number_input, (2, 3, 10, 4, 5, 21)):
+        widget.set_value(value)
+    app.run()
+    next(
+        button for button in app.button if button.label == "Solve step-by-step"
+    ).click().run()
+
+    assert app.warning
+    assert "solution_S07" not in app.session_state
+    app.number_input[5].set_value(20)
+    app.run()
+    next(
+        button for button in app.button if button.label == "Solve step-by-step"
+    ).click().run()
+
+    assert not app.exception
+    assert not app.warning
+    assert app.session_state["solution_S07"].verification.verified is True
+    assert app.session_state["explanation_S07"].final_answer == {"x": 5, "y": 0}
+
+
 def test_sunyam_applicability_rejects_mismatched_factors() -> None:
     applicable, message, recommendation = check_sutra_applicability("S06", 9, 1, 7, 2)
 
     assert applicable is False
     assert "linear factors must be identical" in message
     assert recommendation is None
+
+
+def test_sunyam_ui_initial_state_has_no_pq_warning_and_solve_is_clickable() -> None:
+    app = AppTest.from_file(Path(__file__).parent.parent / "main.py")
+    app.session_state["selected_method"] = "Method 05 — Śūnyam Sāmyasamuccaye"
+    app.run()
+
+    assert not app.exception
+    assert not app.warning
+    solve_button = next(
+        button for button in app.button if button.label == "Solve step-by-step"
+    )
+    assert solve_button.disabled is False
+
+
+def test_sunyam_ui_shows_warning_only_after_mismatched_solve_click() -> None:
+    app = AppTest.from_file(Path(__file__).parent.parent / "main.py")
+    app.session_state["selected_method"] = "Method 05 — Śūnyam Sāmyasamuccaye"
+    app.run()
+
+    app.number_input[0].set_value(9)
+    app.number_input[1].set_value(4)
+    app.number_input[2].set_value(7)
+    app.number_input[3].set_value(1)
+    app.run()
+
+    assert not app.exception
+    assert not app.warning
+    next(
+        button for button in app.button if button.label == "Solve step-by-step"
+    ).click().run()
+
+    assert not app.exception
+    assert any(
+        warning.value == "p must be equal to q for Śūnyam Sāmyasamuccaye."
+        and warning.proto.icon == "⚠"
+        for warning in app.warning
+    )
+    assert "error_S06" not in app.session_state
+    assert "solution_S06" not in app.session_state
+    assert not any(
+        "Could not solve this input" in item.value for item in app.markdown
+    )
+
+
+def test_sunyam_ui_rejects_equal_coefficients_only_after_solve_click() -> None:
+    app = AppTest.from_file(Path(__file__).parent.parent / "main.py")
+    app.session_state["selected_method"] = "Method 05 — Śūnyam Sāmyasamuccaye"
+    app.run()
+
+    for widget, value in zip(app.number_input, (7, 1, 7, 1)):
+        widget.set_value(value)
+    app.run()
+
+    assert not app.exception
+    assert not app.warning
+    assert "error_S06" not in app.session_state
+    assert "solution_S06" not in app.session_state
+
+    next(
+        button for button in app.button if button.label == "Solve step-by-step"
+    ).click().run()
+
+    message = (
+        "A must not be equal to B. For Śūnyam Sāmyasamuccaye, "
+        "A ≠ B is required."
+    )
+    assert not app.exception
+    assert app.session_state["error_S06"] == message
+    assert any(message in item.value for item in app.markdown)
+    assert not any(
+        "both sides are identical" in item.value for item in app.markdown
+    )
+    assert "solution_S06" not in app.session_state
+
+
+def test_sunyam_ui_equal_factors_solve_without_warning() -> None:
+    app = AppTest.from_file(Path(__file__).parent.parent / "main.py")
+    app.session_state["selected_method"] = "Method 05 — Śūnyam Sāmyasamuccaye"
+    app.run()
+
+    app.number_input[0].set_value(9)
+    app.number_input[1].set_value(4)
+    app.number_input[2].set_value(7)
+    app.number_input[3].set_value(4)
+    app.run()
+
+    assert not app.exception
+    assert not app.warning
+    next(
+        button for button in app.button if button.label == "Solve step-by-step"
+    ).click().run()
+
+    assert not app.exception
+    assert app.session_state["solution_S06"].verification.verified is True
+    assert "error_S06" not in app.session_state
+
+
+def test_sunyam_ui_correction_clears_warning_and_solves() -> None:
+    app = AppTest.from_file(Path(__file__).parent.parent / "main.py")
+    app.session_state["selected_method"] = "Method 05 — Śūnyam Sāmyasamuccaye"
+    app.run()
+    app.number_input[0].set_value(9)
+    app.number_input[1].set_value(4)
+    app.number_input[2].set_value(7)
+    app.number_input[3].set_value(1)
+    app.run()
+    next(
+        button for button in app.button if button.label == "Solve step-by-step"
+    ).click().run()
+
+    assert any("p must be equal to q" in warning.value for warning in app.warning)
+    assert "solution_S06" not in app.session_state
+
+    app.number_input[3].set_value(4)
+    app.run()
+
+    assert any("p must be equal to q" in warning.value for warning in app.warning)
+    next(
+        button for button in app.button if button.label == "Solve step-by-step"
+    ).click().run()
+
+    assert not app.exception
+    assert not app.warning
+    assert app.session_state["solution_S06"].verification.verified is True
+    assert "error_S06" not in app.session_state
 
 
 def test_nikhilam_applicability_rejects_unsuitable_inputs() -> None:
@@ -305,6 +532,48 @@ def test_nikhilam_applicability_rejects_unsuitable_inputs() -> None:
     applicable_ok, _, recommendation_ok = check_sutra_applicability("S02", 98, 97)
     assert applicable_ok is True
     assert recommendation_ok is None
+
+
+def test_nikhilam_applicability_uses_dynamic_bases_but_keeps_threshold() -> None:
+    applicable, _, recommendation = check_sutra_applicability(
+        "S02", 9998, 9997
+    )
+    assert applicable is True
+    assert recommendation is None
+
+    applicable_large, _, recommendation_large = check_sutra_applicability(
+        "S02", 99998, 99997
+    )
+    assert applicable_large is True
+    assert recommendation_large is None
+
+    applicable_unsuitable, message, recommendation_unsuitable = (
+        check_sutra_applicability("S02", 132, 42)
+    )
+    assert applicable_unsuitable is False
+    assert "selected power-of-ten base is 100" in message
+    assert recommendation_unsuitable == "Ūrdhva-Tiryagbhyām"
+
+
+def test_nikhilam_ui_solves_with_dynamic_10000_base() -> None:
+    app = AppTest.from_file(Path(__file__).parent.parent / "main.py")
+    app.session_state["selected_method"] = (
+        "Method 01 — Nikhilam Navatashcaramam Dashatah"
+    )
+    app.run()
+
+    assert not app.exception
+    app.number_input[0].set_value(9998)
+    app.number_input[1].set_value(9997)
+    next(button for button in app.button if button.label == "Solve step-by-step").click()
+    app.run()
+
+    assert not app.exception
+    solution = app.session_state["solution_S02"]
+    assert solution.base == 10000
+    assert solution.right_component_display == "0006"
+    assert solution.result == 99950006
+    assert solution.verification.verified is True
 
 
 def test_history_records_successful_solves() -> None:
@@ -335,3 +604,65 @@ def test_s10_user_coefficients_survive_solve_rerun() -> None:
     app.run()
 
     assert [widget.value for widget in app.number_input] == [1, -1, -5, 3]
+
+
+def test_s10_use_example_fills_fields_without_submitting() -> None:
+    app = AppTest.from_file(Path(__file__).parents[1] / "main.py")
+    app.session_state["selected_method"] = "Method 09 — Calana-Kalanābhyām"
+    app.run()
+
+    guidance = "\n".join(item.value for item in app.markdown)
+    assert "Input Requirements" in guidance
+    assert "ax³ + bx² + cx + d = 0" in guidance
+    assert "x³ − 4x² + 5x − 2 = 0" in guidance
+    assert "Not every cubic polynomial satisfies this condition." in guidance
+    next(button for button in app.button if button.label == "Use Example").click().run()
+
+    assert not app.exception
+    assert [widget.value for widget in app.number_input] == [1, -4, 5, -2]
+    assert "solution_S10" not in app.session_state
+
+    next(button for button in app.button if button.label == "Solve step-by-step").click().run()
+    assert app.session_state["solution_S10"].verification.verified is True
+    result_text = "\n".join(item.value for item in app.markdown)
+    assert "Mathematical Validation" in result_text
+    assert "sx-verified-strip" in result_text
+
+
+def test_s10_shows_actionable_cubic_and_applicability_errors() -> None:
+    app = AppTest.from_file(Path(__file__).parents[1] / "main.py")
+    app.session_state["selected_method"] = "Method 09 — Calana-Kalanābhyām"
+    app.run()
+
+    solve_button = next(button for button in app.button if button.label == "Solve step-by-step")
+    for widget, value in zip(app.number_input, (1, -6, 11, -6)):
+        widget.set_value(value)
+    solve_button.click().run()
+    assert "no repeated linear factor" in app.session_state["error_S10"]
+
+    for widget, value in zip(app.number_input, (0, 0, 0, 0)):
+        widget.set_value(value)
+    next(button for button in app.button if button.label == "Solve step-by-step").click().run()
+    assert "leading coefficient a must be non-zero" in app.session_state["error_S10"]
+    rendered_text = "\n".join(item.value for item in app.markdown).lower()
+    assert "related sutras" in rendered_text
+    assert "export & share" in rendered_text
+    assert "how sutrix ai works" in rendered_text
+
+
+def test_s10_applicability_message_explains_integer_coefficients() -> None:
+    applicable, message, _ = check_sutra_applicability("S10", 1, -4, 5, -2.5)
+
+    assert not applicable
+    assert "integers (whole numbers)" in message
+    assert "negative values are allowed" in message
+
+
+def test_s10_guidance_and_error_markdown_keep_full_height_in_layout() -> None:
+    css = base_css()
+
+    assert (
+        ".st-key-s10_input_requirements [data-testid=\"stMarkdownContainer\"],"
+        "\n    .st-key-s10_validation_error [data-testid=\"stMarkdownContainer\"] "
+        "{ margin-bottom: 0 !important; }"
+    ) in css

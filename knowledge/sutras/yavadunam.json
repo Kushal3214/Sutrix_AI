@@ -1,0 +1,172 @@
+{
+  "sutra_id": "S15",
+  "name": "Yāvadūnam",
+  "sanskrit": "यावदूनम्",
+  "transliteration": "Yāvadūnam",
+  "translation": "Whatever the extent of the deficiency, reduce by that same extent and also set up the square of that deficiency.",
+  "source": {
+    "source_id": "SRC001",
+    "title": "Vedic Mathematics",
+    "author": "Swami Bharati Krishna Tirtha",
+    "edition": "1965",
+    "primary_source": true,
+    "chapter": "Multiplication chapter — First Corollary arising from Nikhilam; Chapter XXXII later revisits Yāvadūnam for squaring and cubing",
+    "source_note": "The multiplication chapter presents Yāvadūnam as the First Corollary to Nikhilam, while the master 16-Sutra framework lists it separately as Sutra #10. No page number is asserted because an exact page reference was not available in the supplied source details."
+  },
+  "status": "knowledge_stage",
+  "implementation_method_number": 14,
+  "sutra_number": 10,
+  "description": {
+    "summary": "Square a positive integer by adjusting it by its deficiency or excess from a practical power-of-ten base and adjoining the squared deviation.",
+    "mathematical_focus": "Source-grounded near-base squaring using one signed deviation and its square.",
+    "primary_mvp_operation": "squaring"
+  },
+  "linguistic_interpretation": {
+    "word_breakdown": [],
+    "overall_meaning": "Whatever the extent of the deficiency, reduce by that same extent and also set up the square of that deficiency."
+  },
+  "mathematical_interpretation": {
+    "principle": "For squaring, adjust the number by its deficiency or excess from a practical power-of-ten base and adjoin the squared deviation. For the source-described cubing application, use N + 2d, 3d² and d³ as the three positional portions.",
+    "rule": "For squaring, if N is below B, use N - (B - N) and (B - N)^2; if N is above B, use N + (N - B) and (N - B)^2. For cubing, use N + 2d, 3d² and d³ where d = N - B. Normalize each base-width portion and propagate carries.",
+    "source_status": "The source explicitly identifies squaring and later extends Yāvadūnam to cubing. The half-base applicability bound is a conservative software scope condition, not a numerical threshold attributed to the source."
+  },
+  "operation": {
+    "primary": "squaring",
+    "related_concept": "First Corollary arising from Nikhilam",
+    "secondary_supported_operations": [
+      "cubing"
+    ],
+    "supported_mvp": true
+  },
+  "multiplication_cases": {},
+  "applicability": {
+    "primary": "Squaring a positive integer sufficiently close to a practical power-of-ten base.",
+    "good_cases": [
+      "97²",
+      "87²",
+      "113²",
+      "965²",
+      "1007²"
+    ],
+    "required_conditions": [
+      "Squaring or cubing only.",
+      "Positive integer input.",
+      "Select the power-of-ten base with the smallest relative deviation.",
+      "For this implementation, the deviation may not exceed half the selected base."
+    ],
+    "rejection_conditions": [
+      "Zero or negative inputs.",
+      "Non-integer inputs.",
+      "Inputs whose selected base deviation exceeds half that base."
+    ]
+  },
+  "applicability_specification": {
+    "structural_conditions": [
+      "One positive integer and an explicit squaring or cubing operation."
+    ],
+    "mathematical_conditions": [
+      "A practical base B is a power of ten with the smallest relative deviation from N.",
+      "The implementation accepts |N - B| <= B / 2."
+    ],
+    "rejection_conditions": [
+      "Non-positive or non-integer inputs.",
+      "No practical nearby power-of-ten base under the implementation bound."
+    ],
+    "implementation_limitations": [
+      "The half-base limit is an implementation scope bound, not a source-stated threshold."
+    ],
+    "explanation": "The selected base and whether the input has a deficiency or excess are shown in every solution trace."
+  },
+  "input_specification": {
+    "expected_object": "one positive integer and selected operation",
+    "input_format": "N² or N³",
+    "input_count": 1,
+    "input_structure": "positive integer squaring or cubing",
+    "coefficient_type": "integer",
+    "value_type": "positive integer",
+    "required_conditions": [
+      "The nearest practical power-of-ten base must satisfy the implementation's half-base deviation bound."
+    ],
+    "example": "97²",
+    "description": "Enter one positive integer and choose squaring or cubing using Yāvadūnam."
+  },
+  "base_selection": {
+    "description": "Select the power-of-ten base with the smallest relative deviation from the input.",
+    "general_pattern": "10^k, k >= 1",
+    "selection_reason": "Use a practical power-of-ten base near the number; the selected base is included in the trace."
+  },
+  "core_algorithm": {
+    "step_1": {
+      "name": "Select base",
+      "description": "Choose the practical power-of-ten base with the smallest relative deviation."
+    },
+    "step_2": {
+      "name": "Calculate deviation",
+      "formula": "d = N - B"
+    },
+    "step_3": {
+      "name": "Adjust number",
+      "description": "Below the base, subtract the deficiency from N. Above the base, add the excess to N."
+    },
+    "step_4": {
+      "name": "Square deviation",
+      "formula": "right = |d|^2"
+    },
+    "step_5": {
+      "name": "Normalize and assemble",
+      "description": "Use k right-side digits for B = 10^k, carry any overflow into the adjusted left portion, and combine the portions."
+    }
+  },
+  "worked_examples": [
+    {
+      "expression": "97²",
+      "result": "9409",
+      "status": "source_scope_example"
+    },
+    {
+      "expression": "87²",
+      "result": "7569",
+      "status": "source_scope_example"
+    },
+    {
+      "expression": "113²",
+      "result": "12769",
+      "status": "source_scope_example"
+    },
+    {
+      "expression": "965²",
+      "result": "931225",
+      "status": "source_scope_example"
+    },
+    {
+      "expression": "1007²",
+      "result": "1014049",
+      "status": "source_scope_example"
+    },
+    {
+      "expression": "104³",
+      "result": "1124864",
+      "status": "source_cubing_example"
+    }
+  ],
+  "limitations": {
+    "known_from_source": [
+      "Yāvadūnam is presented in the multiplication chapter as the First Corollary arising from Nikhilam.",
+      "The source explicitly states that this application deals with squaring.",
+      "Chapter XXXII later revisits Yāvadūnam for squaring and extends it to cubing."
+    ],
+    "implementation_restrictions": [
+      "Only near-base squaring and the source-described near-base cubing procedure are implemented.",
+      "The half-base deviation bound is an explicit conservative implementation rule, not a source quotation.",
+      "Cubing uses the explicitly described three-portion rule and is not presented as a general polynomial or exponentiation solver."
+    ],
+    "not_established": [
+      "An exact numerical closeness threshold is not established by the source details recorded here.",
+      "Page-level provenance for the Yāvadūnam passage is not recorded."
+    ]
+  },
+  "verification": {
+    "required": true,
+    "method": "independent ordinary integer squaring"
+  }
+}

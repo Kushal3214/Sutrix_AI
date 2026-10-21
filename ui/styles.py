@@ -77,10 +77,10 @@ def base_css() -> str:
     .sx-brand-sub {{ color: var(--muted); font-size: .68rem; margin-top: .05rem; }}
     .sx-nav {{ align-items: center; display: flex; gap: .5rem; justify-content: center; width: 100%; }}
     .sx-nav .stButton {{ display: block; flex: 1 1 0; min-width: 0; }}
-    .sx-nav .stButton > button {{ background: transparent !important; border: 1px solid var(--line) !important; border-radius: 999px !important; color: var(--ink) !important; display: flex !important; align-items: center !important; justify-content: center !important; font-weight: 600 !important; min-height: 2.4rem; padding: .5rem .9rem !important; width: 100% !important; height: 100% !important; }}
-    .sx-nav .stButton > button:hover {{ background: var(--accent-soft) !important; border-color: var(--accent-line) !important; color: var(--ink) !important; }}
-    .sx-nav .stButton > button:focus {{ outline: 2px solid var(--accent-line); outline-offset: 2px; }}
-    .sx-nav .stButton > button[aria-pressed="true"] {{ background: var(--accent-soft) !important; border-color: var(--accent-line) !important; color: var(--accent) !important; }}
+    .sx-nav .stButton button {{ background: transparent !important; border: 1px solid var(--line) !important; border-radius: 999px !important; color: var(--ink) !important; display: flex !important; align-items: center !important; justify-content: center !important; font-weight: 600 !important; min-height: 2.4rem; padding: .5rem .9rem !important; width: 100% !important; height: 100% !important; }}
+    .sx-nav .stButton button:hover {{ background: var(--accent-soft) !important; border-color: var(--accent-line) !important; color: var(--ink) !important; }}
+    .sx-nav .stButton button:focus {{ outline: 2px solid var(--accent-line); outline-offset: 2px; }}
+    .sx-nav .stButton button[aria-pressed="true"] {{ background: var(--accent-soft) !important; border-color: var(--accent-line) !important; color: var(--accent) !important; }}
     .sx-badge-verified {{
         align-items: center; background: var(--accent-soft); border: 1px solid var(--accent-line);
         border-radius: 8px; color: var(--accent); display: flex; flex-direction: column;
@@ -149,24 +149,31 @@ def base_css() -> str:
     .sx-error {{ background: #fff7e8 !important; border: 1px solid #d7a33d !important; border-radius: 10px; color: #3e2d12 !important; font-size: .86rem; padding: .9rem 1rem; }}
     .sx-error * {{ color: #3e2d12 !important; }}
     .sx-error-title {{ font-weight: 700; margin-bottom: .2rem; }}
+    .st-key-s10_input_requirements [data-testid="stMarkdownContainer"],
+    .st-key-s10_validation_error [data-testid="stMarkdownContainer"] {{ margin-bottom: 0 !important; }}
     /* ---- Steps ---- */
-    .sx-step {{ background: var(--panel); border: 1px solid var(--line); border-radius: 10px; margin-bottom: .5rem; padding: .75rem .9rem; }}
-    .sx-step-top {{ align-items: flex-start; display: flex; justify-content: space-between; }}
-    .sx-step-left {{ align-items: center; display: flex; gap: .55rem; }}
+    .sx-step {{ background: var(--panel); border: 1px solid var(--line); border-radius: 10px; box-sizing: border-box; margin-bottom: .5rem; max-width: 100%; min-width: 0; padding: .75rem .9rem; }}
+    .sx-step-top {{ align-items: flex-start; display: flex; flex-wrap: wrap; gap: .35rem .55rem; justify-content: space-between; min-width: 0; }}
+    .sx-step-left {{ align-items: flex-start; display: flex; flex: 1 1 12rem; gap: .55rem; min-width: 0; }}
     .sx-step-number {{ background: var(--accent); border-radius: 50%; color: white; flex-shrink: 0; font: 700 .68rem {FONT_MONO}; height: 1.5rem; line-height: 1.5rem; text-align: center; width: 1.5rem; }}
-    .sx-step-title {{ color: var(--ink); font-size: .88rem; font-weight: 700; }}
-    .sx-step-tag {{ color: var(--accent); font: 700 .78rem {FONT_MONO}; text-align: right; white-space: nowrap; }}
-    .sx-step-expr {{ color: var(--ink); font: .82rem {FONT_MONO}; margin-top: .45rem; overflow-wrap: anywhere; }}
-    .sx-step-explanation {{ color: var(--muted); font-size: .78rem; line-height: 1.5; margin-top: .3rem; }}
+    .sx-step-title {{ color: var(--ink); font-size: .88rem; font-weight: 700; min-width: 0; overflow-wrap: anywhere; }}
+    .sx-step-tag {{ color: var(--accent); flex: 0 1 auto; font: 700 .78rem {FONT_MONO}; max-width: 100%; overflow-wrap: anywhere; text-align: right; white-space: normal; }}
+    .sx-step-expr {{ color: var(--ink); font: .82rem {FONT_MONO}; margin-top: .45rem; max-width: 100%; min-width: 0; overflow-wrap: anywhere; }}
+    .sx-step-explanation {{ color: var(--muted); font-size: .78rem; line-height: 1.5; margin-top: .3rem; max-width: 100%; overflow-wrap: anywhere; }}
     /* ---- Result / verification / answer ---- */
-    .sx-answer {{ background: var(--accent-soft); border: 1px solid var(--accent-line); border-radius: 12px; padding: 1.2rem; text-align: center; }}
+    .sx-answer {{ background: var(--accent-soft); border: 1px solid var(--accent-line); border-radius: 12px; box-sizing: border-box; margin-bottom: .45rem; max-width: 100%; min-width: 0; padding: .85rem 1rem; text-align: center; }}
     .sx-answer-label {{ color: var(--accent); font: 700 .68rem {FONT_MONO}; letter-spacing: .1em; text-transform: uppercase; }}
-    .sx-answer-value {{ color: var(--accent); font: 800 clamp(1.8rem, 4.2vw, 2.6rem) {FONT_MONO}; line-height: 1.1; margin-top: .3rem; }}
+    .sx-answer-value {{ color: var(--accent); font: 800 clamp(1.15rem, 2.4vw, 1.65rem) {FONT_MONO}; line-height: 1.35; margin-top: .3rem; max-width: 100%; min-width: 0; overflow-wrap: anywhere; white-space: pre-line; word-break: normal; }}
+    .sx-answer-value-s09 {{ font-size: clamp(1.1rem, 2.5vw, 1.6rem); }}
+    .sx-answer-value-compact {{ font-size: clamp(.9rem, 1.4vw, 1.15rem); text-align: left; }}
     .sx-answer-caption {{ color: var(--accent); font-size: .8rem; font-weight: 700; margin-top: .4rem; }}
+    .sx-validation-table {{ table-layout: fixed; }}
+    .sx-validation-table td {{ max-width: 100%; overflow-wrap: anywhere; word-break: normal; }}
+    .sx-validation-table td.sx-key {{ white-space: normal; width: 38%; }}
     .sx-match-yes {{ color: var(--accent); font-weight: 700; }}
     .sx-match-no {{ color: var(--error); font-weight: 700; }}
-    .sx-verified-strip {{ background: var(--accent-soft); border: 1px solid var(--accent-line); border-radius: 8px; color: var(--accent); font-size: .8rem; font-weight: 700; margin-top: .6rem; padding: .5rem .7rem; }}
-    .sx-not-verified-strip {{ background: var(--error-soft); border: 1px solid #f0c9c9; border-radius: 8px; color: var(--error); font-size: .8rem; font-weight: 700; margin-top: .6rem; padding: .5rem .7rem; }}
+    .sx-verified-strip {{ background: var(--accent-soft); border: 1px solid var(--accent-line); border-radius: 8px; box-sizing: border-box; color: var(--accent); font-size: .8rem; font-weight: 700; line-height: 1.5; margin: .6rem 0 .45rem; max-width: 100%; min-width: 0; overflow-wrap: anywhere; padding: .5rem .7rem; word-break: normal; }}
+    .sx-not-verified-strip {{ background: var(--error-soft); border: 1px solid #f0c9c9; border-radius: 8px; box-sizing: border-box; color: var(--error); font-size: .8rem; font-weight: 700; line-height: 1.5; margin: .6rem 0 .45rem; max-width: 100%; min-width: 0; overflow-wrap: anywhere; padding: .5rem .7rem; word-break: normal; }}
     /* ---- Applicability lists ---- */
     .sx-list-label {{ color: var(--ink); font-size: .78rem; font-weight: 700; margin-bottom: .25rem; margin-top: .6rem; }}
     .sx-list-label:first-child {{ margin-top: 0; }}
@@ -174,26 +181,26 @@ def base_css() -> str:
     /* ---- Chips (Related Sutras) ---- */
     .sx-chip-static {{ background: var(--accent-soft); border: 1px solid var(--accent-line); border-radius: 999px; color: var(--accent); display: inline-block; font-size: .78rem; font-weight: 600; margin: .2rem .3rem .2rem 0; padding: .35rem .8rem; }}
     /* ---- Buttons: force contrast regardless of Streamlit theme ---- */
-    .stButton, .stButton > button {{ display: flex !important; align-items: center !important; justify-content: center !important; width: 100% !important; min-height: 2.5rem; }}
-    .stButton > button {{
+    .stButton, .stButton button {{ display: flex !important; align-items: center !important; justify-content: center !important; width: 100% !important; min-height: 2.5rem; }}
+    .stButton button {{
         background: var(--accent) !important; border: 0 !important; border-radius: 7px !important;
         color: #ffffff !important; font-weight: 700 !important; min-height: 2.5rem; width: 100% !important;
     }}
-    .stButton > button:hover {{ background: var(--accent-dark) !important; color: #ffffff !important; }}
-    .stButton > button:focus {{ outline: 2px solid rgba(18,134,111,.35); outline-offset: 2px; }}
-    .stButton > button p {{ color: #ffffff !important; }}
-    .stFormSubmitButton > button {{
+    .stButton button:hover {{ background: var(--accent-dark) !important; color: #ffffff !important; }}
+    .stButton button:focus {{ outline: 2px solid rgba(18,134,111,.35); outline-offset: 2px; }}
+    .stButton button p {{ color: #ffffff !important; }}
+    .stFormSubmitButton button {{
         background: var(--accent) !important; border: 0 !important; border-radius: 7px !important;
         color: #ffffff !important; font-weight: 700 !important; min-height: 2.7rem; width: 100% !important;
     }}
-    .stFormSubmitButton > button:hover {{ background: var(--accent-dark) !important; color: #ffffff !important; }}
-    .stFormSubmitButton > button:focus {{ outline: 2px solid rgba(18,134,111,.35); outline-offset: 2px; }}
-    .stFormSubmitButton > button p {{ color: #ffffff !important; }}
-    .sx-btn-outline .stButton > button {{
+    .stFormSubmitButton button:hover {{ background: var(--accent-dark) !important; color: #ffffff !important; }}
+    .stFormSubmitButton button:focus {{ outline: 2px solid rgba(18,134,111,.35); outline-offset: 2px; }}
+    .stFormSubmitButton button p {{ color: #ffffff !important; }}
+    .sx-btn-outline .stButton button {{
         background: var(--panel) !important; border: 1px solid var(--line) !important; color: var(--ink) !important;
     }}
-    .sx-btn-outline .stButton > button:hover {{ background: #f3f6f7 !important; color: var(--ink) !important; }}
-    .sx-btn-outline .stButton > button p {{ color: var(--ink) !important; }}
+    .sx-btn-outline .stButton button:hover {{ background: #f3f6f7 !important; color: var(--ink) !important; }}
+    .sx-btn-outline .stButton button p {{ color: var(--ink) !important; }}
     .stDownloadButton > button {{
         background: var(--panel) !important; border: 1px solid var(--line) !important; border-radius: 7px !important;
         color: var(--ink) !important; font-weight: 600 !important; width: 100%;
@@ -204,6 +211,7 @@ def base_css() -> str:
     div[data-testid="stNumberInput"] input {{ background: #fbfdfe; border-color: var(--line); border-radius: 7px; color: var(--ink); font: 1rem {FONT_MONO}; }}
     div[data-testid="stTextInput"] label {{ color: var(--muted); font-size: .78rem; font-weight: 600; }}
     div[data-testid="stTextInput"] input {{ background: #fbfdfe; border-color: var(--line); border-radius: 7px; color: var(--ink); font: 1rem {FONT_MONO}; }}
+    div[data-testid="stTextInput"] input::placeholder {{ color: var(--muted); font: .82rem {FONT_SANS}; opacity: 1; }}
     div[data-testid="stSelectbox"] label {{ color: var(--muted); font-size: .78rem; font-weight: 600; }}
     button[data-baseweb="tab"],
     button[data-baseweb="tab"] p,
@@ -237,25 +245,66 @@ def base_css() -> str:
     .sx-pipe-icon {{ font-size: 1.2rem; }}
     .sx-pipe-label {{ color: var(--ink); font-size: .72rem; font-weight: 700; margin-top: .25rem; }}
     .sx-pipe-arrow {{ align-self: center; color: var(--line); font-size: 1.1rem; }}
-    /* ---- Library ---- */
+    /* ---- Sutra Library ---- */
+    .sx-library-title {{ font-family: Georgia, 'Times New Roman', serif; font-size: 2rem; }}
+    .st-key-sx-library-arithmetic {{
+        background: linear-gradient(110deg, rgba(232,246,241,.96), rgba(232,246,241,.78));
+        border: 1px solid #c9e9df; border-radius: 14px; margin: .35rem 0 .8rem;
+        padding: .85rem;
+    }}
+    .st-key-sx-library-algebraic {{
+        background: linear-gradient(110deg, rgba(235,243,255,.96), rgba(235,243,255,.8));
+        border: 1px solid #cfe0ff; border-radius: 14px; margin: .35rem 0 .8rem;
+        padding: .85rem;
+    }}
+    .sx-library-heading {{ align-items: center; display: flex; gap: .8rem; margin-bottom: .65rem; }}
+    .sx-library-domain-icon {{
+        align-items: center; background: #0d9879; border-radius: 50%; color: white;
+        display: flex; flex: 0 0 2.8rem; font-size: 1.25rem; font-weight: 800;
+        height: 2.8rem; justify-content: center;
+    }}
+    .st-key-sx-library-algebraic .sx-library-domain-icon {{ background: #347df5; }}
+    .sx-library-domain-copy {{ flex: 1; min-width: 0; }}
+    .sx-library-domain-title {{ color: #075947; font-size: 1.15rem; font-weight: 800; }}
+    .st-key-sx-library-algebraic .sx-library-domain-title {{ color: #123c83; }}
+    .sx-library-domain-description {{ color: var(--muted); font-size: .8rem; line-height: 1.4; }}
+    .sx-library-count {{
+        background: #42c6a6; border-radius: 999px; color: #fff; flex-shrink: 0;
+        font-size: .75rem; font-weight: 800; padding: .35rem .75rem;
+    }}
+    .st-key-sx-library-algebraic .sx-library-count {{ background: #347df5; }}
+    [class*="st-key-sx-library-card-"] {{
+        background: #fff; border: 1px solid #e0e8ec; border-radius: 10px;
+        box-shadow: 0 2px 8px rgba(20,40,50,.035); box-sizing: border-box;
+        display: flex; flex-direction: column; height: 245px; min-height: 245px;
+        overflow: hidden; padding: .75rem;
+    }}
+    [class*="st-key-sx-library-card-"] > [data-testid="stElementContainer"]:first-child {{
+        flex: 1 1 0; min-height: 0; overflow: hidden;
+    }}
     .sx-lib-card {{
-        background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
-        box-shadow: 0 2px 10px rgba(20,40,50,.04); display: flex; flex-direction: column;
-        gap: .7rem; height: 100%; margin-bottom: .9rem; min-height: 290px; padding: 1rem 1rem 1.1rem;
+        display: flex; flex-direction: column; gap: .35rem; height: 100%; min-height: 0;
     }}
-    .sx-lib-section-label {{ color: var(--muted); font-size: .68rem; font-weight: 700; letter-spacing: .12em; }}
-    .sx-lib-name {{ color: var(--ink); font-size: 1.05rem; font-weight: 800; line-height: 1.35; }}
-    .sx-lib-translit {{ color: var(--accent); font: 600 .78rem {FONT_MONO}; margin-top: -.2rem; }}
-    .sx-lib-row {{ display: flex; flex-direction: column; gap: .18rem; }}
-    .sx-lib-label {{ color: var(--muted); font-size: .68rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }}
-    .sx-lib-value {{ color: var(--ink); font-size: .88rem; line-height: 1.6; }}
-    .sx-lib-card + .stButton {{ margin-top: auto; }}
-    .sx-lib-card + .stButton > button {{
-        align-self: flex-end; background: var(--accent) !important; border: 0 !important; border-radius: 7px !important;
-        color: #ffffff !important; font-weight: 700 !important; min-height: 2.6rem; min-width: 120px; width: auto !important;
+    .sx-library-card-top {{ align-items: center; display: flex; }}
+    .sx-library-id {{
+        background: #d8f3ea; border-radius: 999px; color: #08765e;
+        font: 700 .68rem {FONT_MONO}; padding: .2rem .5rem;
     }}
-    .sx-lib-card + .stButton > button:hover {{ background: var(--accent-dark) !important; color: #ffffff !important; }}
-    .sx-lib-card + .stButton > button p {{ color: #ffffff !important; }}
+    .st-key-sx-library-algebraic .sx-library-id {{ background: #dceaff; color: #175bb9; }}
+    .sx-library-sanskrit {{ color: var(--ink); font: 700 1.04rem {FONT_DEVANAGARI}; line-height: 1.5; }}
+    .sx-library-transliteration {{ color: var(--accent-dark); font-size: .76rem; font-weight: 700; line-height: 1.35; }}
+    .st-key-sx-library-algebraic .sx-library-transliteration {{ color: #175bb9; }}
+    .sx-library-description {{
+        color: #40596b; font-size: .77rem; line-height: 1.45; margin-top: .15rem;
+        overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3;
+    }}
+    .sx-library-empty, .sx-library-no-domain-matches {{
+        color: var(--muted); font-size: .86rem; padding: .6rem .2rem;
+    }}
+    .sx-library-empty {{
+        background: #fff; border: 1px dashed #cbd7df; border-radius: 10px;
+        margin: .5rem 0 .8rem; padding: 1rem;
+    }}
     /* ---- Footer ---- */
     .sx-footer {{ color: var(--muted); font-size: .72rem; margin-top: 1.4rem; text-align: center; }}
     @media (max-width: 900px) {{
@@ -263,6 +312,10 @@ def base_css() -> str:
         .sx-nav {{ flex-wrap: wrap; gap: .5rem; }}
         .block-container {{ padding: .7rem .6rem 1.6rem; }}
         .sx-pipeline {{ flex-direction: column; }}
+        .sx-library-title {{ font-size: 1.65rem; }}
+        .sx-library-heading {{ align-items: flex-start; flex-wrap: wrap; }}
+        .sx-library-count {{ margin-left: 3.6rem; }}
+        [class*="st-key-sx-library-card-"] {{ height: 235px; min-height: 235px; }}
     }}
     </style>
     """

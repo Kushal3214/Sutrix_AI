@@ -23,7 +23,8 @@ def test_principle_and_primary_operation_are_exposed(interpretation) -> None:
 
 def test_base_and_deviation_information_are_returned(interpretation) -> None:
     assert interpretation.base_concept["description"].startswith("Select a convenient")
-    assert interpretation.base_concept["supported_bases"] == [10, 100, 1000]
+    assert interpretation.base_concept["source_demonstrated_bases"] == [10, 100, 1000]
+    assert interpretation.base_concept["general_pattern"] == "10^n"
     assert interpretation.deviation_concept["below_base"] == "negative deviation"
     assert interpretation.deviation_concept["above_base"] == "positive deviation"
 

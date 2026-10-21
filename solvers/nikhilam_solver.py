@@ -31,7 +31,6 @@ class NikhilamSolver:
 
     def __init__(self, interpretation: MathematicalInterpretation) -> None:
         self._interpretation = interpretation
-        self._supported_bases = self._read_supported_bases(interpretation)
         if interpretation.primary_operation != "multiplication":
             raise SolverError(
                 "NikhilamSolver requires a multiplication interpretation"
@@ -125,23 +124,18 @@ class NikhilamSolver:
         if value < 0:
             raise InvalidOperandError(f"{name} must be non-negative")
 
-    @staticmethod
-    def _read_supported_bases(
-        interpretation: MathematicalInterpretation,
-    ) -> tuple[int, ...]:
-        values = interpretation.base_concept.get("supported_bases", ())
-        bases = tuple(
-            value for value in values if isinstance(value, int) and value > 1
-        )
-        if not bases:
-            raise UnsupportedBaseError("No valid supported bases are available")
-        return tuple(sorted(set(bases)))
-
     def _select_base(self, operand_a: int, operand_b: int) -> int:
+        return self.select_base_for_operands(operand_a, operand_b)
+
+    @staticmethod
+    def select_base_for_operands(operand_a: int, operand_b: int) -> int:
+        """Select among practical powers of ten up to the operands' digit scale."""
         largest_operand = max(operand_a, operand_b)
+        digit_count = len(str(largest_operand))
+        power_of_ten_bases = tuple(10**power for power in range(1, digit_count + 1))
         candidates = [
             base
-            for base in self._supported_bases
+            for base in power_of_ten_bases
             if largest_operand <= (base * 10) - 1
         ]
         if not candidates:
@@ -187,10 +181,13 @@ class NikhilamSolver:
                 1,
                 "Select base",
                 "base_selection",
-                f"base = {base}",
-                f"Select base {base}",
+                f"base = {base}; right-component width = {normalization['right_width']} digits",
+                f"Select base {base} ({normalization['right_width']}-digit right portion)",
                 base,
-                {"source": "supported_bases"},
+                {
+                    "source": "dynamic_power_of_ten_selection",
+                    "right_component_width": normalization["right_width"],
+                },
             ),
             CalculationStep(
                 2,

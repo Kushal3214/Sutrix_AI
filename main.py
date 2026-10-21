@@ -8,6 +8,8 @@ logic lives here — all of it is delegated to the existing backend
 packages, unchanged.
 """
 
+from html import escape
+
 import streamlit as st
 from math import isqrt
 
@@ -30,10 +32,19 @@ from solvers import (
 	SesanyankenacaramenSolver,
 	SopantyadvayamantyamSolver,
 	SopantyadvayamantyamApplicabilityError,
+	EkanyunenaPurvenaSolver,
+	YavadunamSolver,
+	GunitasamuccayaSolver,
+	GunakasamuccayaSolver,
 )
 from ui import components
 from ui.copy import build_result_summary
 from ui.styles import base_css
+from ui.sutra_library import (
+	SUTRA_DOMAIN_IDS,
+	TRADITIONAL_NAMES,
+	sutra_matches_query,
+)
 
 
 METHOD_METADATA = {
@@ -109,6 +120,30 @@ METHOD_METADATA = {
 		"sutra_id": "S13",
 		"display_name": "Sopāntyadvayamantyam",
 	},
+	"S14": {
+		"implementation_method_number": 13,
+		"sutra_number": 14,
+		"sutra_id": "S14",
+		"display_name": "Ekanyūnena Pūrveṇa",
+	},
+	"S15": {
+		"implementation_method_number": 14,
+		"sutra_number": 10,
+		"sutra_id": "S15",
+		"display_name": "Yāvadūnam",
+	},
+	"S16": {
+		"implementation_method_number": 15,
+		"sutra_number": 15,
+		"sutra_id": "S16",
+		"display_name": "Guṇitasamuccayaḥ",
+	},
+	"S17": {
+		"implementation_method_number": 16,
+		"sutra_number": 16,
+		"sutra_id": "S17",
+		"display_name": "Guṇakasamuccayaḥ",
+	},
 }
 
 METHOD_ORDER = (
@@ -124,6 +159,10 @@ METHOD_ORDER = (
 	("Method 10 — Vyaṣṭi-Samaṣṭi", "S11"),
 	("Method 11 — Śeṣāṇyaṅkena Carameṇa", "S12"),
 	("Method 12 — Sopāntyadvayamantyam", "S13"),
+	("Method 13 — Ekanyūnena Pūrveṇa", "S14"),
+	("Method 14 — Yāvadūnam", "S15"),
+	("Method 15 — Guṇitasamuccayaḥ", "S16"),
+	("Method 16 — Guṇakasamuccayaḥ", "S17"),
 )
 IMPLEMENTED_SUTRA_IDS = frozenset(METHOD_METADATA)
 
@@ -170,23 +209,15 @@ def _record_history_entry(method_label: str, sutra_id: str, operand_a: int | str
 def _is_nikhilam_applicable(operand_a: int, operand_b: int) -> tuple[bool, str, str | None]:
 	if operand_a < 0 or operand_b < 0:
 		return False, "This sutra is not suitable for negative inputs.", "Ūrdhva-Tiryagbhyām"
-	bases = (10, 100, 1000)
-	best_choice = None
-	for base in bases:
-		deviation_a = abs(operand_a - base)
-		deviation_b = abs(operand_b - base)
-		score = max(deviation_a, deviation_b) + min(deviation_a, deviation_b) / 2
-		if best_choice is None or score < best_choice[0]:
-			best_choice = (score, base, deviation_a, deviation_b)
-	if best_choice is None:
-		return False, "This sutra is not suitable for these inputs.", "Ūrdhva-Tiryagbhyām"
-	_, base, deviation_a, deviation_b = best_choice
+	base = NikhilamSolver.select_base_for_operands(operand_a, operand_b)
+	deviation_a = abs(operand_a - base)
+	deviation_b = abs(operand_b - base)
 	threshold = max(8, base * 0.25)
 	if max(deviation_a, deviation_b) <= threshold:
 		return True, "", None
 	message = (
 		"This sutra is not suitable for these inputs. Nikhilam is intended when both numbers are close to a convenient power-of-ten base, "
-		f"such as 98 × 97 around 100. For {operand_a} and {operand_b}, the best supported base is {base} with deviations "
+		f"such as 98 × 97 around 100. For {operand_a} and {operand_b}, the selected power-of-ten base is {base} with deviations "
 		f"({operand_a - base:+d}, {operand_b - base:+d}), which is not a convenient Nikhilam fit."
 	)
 	return False, message, "Ūrdhva-Tiryagbhyām"
@@ -238,7 +269,7 @@ def _is_sunyam_applicable(
 	if left_coefficient == right_coefficient:
 		return (
 			False,
-			"This equation has no unique solution through the supported rule because both sides are identical.",
+			"A must not be equal to B. For Śūnyam Sāmyasamuccaye, A ≠ B is required.",
 			None,
 		)
 	return True, "", None
@@ -268,6 +299,42 @@ def _is_anurupye_applicable(
 	if constant_c % coefficient_a != 0:
 		return False, "S07 initial scope requires c / a to be an integer.", None
 	return True, "", None
+
+
+def _s07_ui_validation_message(
+	coefficient_a: int,
+	coefficient_b: int,
+	constant_c: int,
+	coefficient_d: int,
+	coefficient_e: int,
+	constant_f: int,
+	fallback: str,
+) -> str:
+	if coefficient_a == 0 or coefficient_d == 0:
+		return (
+			"Required: a and d must be non-zero. "
+			f"Current: a = {coefficient_a}, d = {coefficient_d}."
+		)
+	if coefficient_a * constant_f != constant_c * coefficient_d:
+		return (
+			"Required: a × f = c × d. "
+			f"Current: {coefficient_a} × {constant_f} = "
+			f"{coefficient_a * constant_f}; {constant_c} × {coefficient_d} = "
+			f"{constant_c * coefficient_d}."
+		)
+	if coefficient_b * coefficient_d == coefficient_a * coefficient_e:
+		return (
+			"Required: b × d ≠ a × e. "
+			f"Current: {coefficient_b} × {coefficient_d} = "
+			f"{coefficient_b * coefficient_d}; {coefficient_a} × {coefficient_e} = "
+			f"{coefficient_a * coefficient_e} (fully proportional)."
+		)
+	if constant_c % coefficient_a != 0:
+		return (
+			"Required: c ÷ a must be an integer. "
+			f"Current: {constant_c} ÷ {coefficient_a} is not an integer."
+		)
+	return fallback
 
 
 def _is_sankalana_applicable(
@@ -321,12 +388,12 @@ def _is_calana_kalanabhyam_applicable(
 	constant_d: int | None,
 ) -> tuple[bool, str, str | None]:
 	if constant_d is None:
-		return False, "Enter all four integer coefficients for the cubic.", None
+		return False, "Enter all four coefficients as integers (whole numbers); negative values are allowed.", None
 	values = (coefficient_a, coefficient_b, coefficient_c, constant_d)
 	if any(isinstance(value, bool) or not isinstance(value, int) for value in values):
-		return False, "S10 Calana-Kalanābhyām requires exact integer cubic coefficients.", None
+		return False, "Enter all four coefficients as integers (whole numbers); negative values are allowed.", None
 	if coefficient_a == 0:
-		return False, "S10 Calana-Kalanābhyām supports degree-3 polynomials only.", None
+		return False, "The leading coefficient a must be non-zero because the input must be a cubic (degree-3) polynomial.", None
 	return True, "", None
 
 
@@ -347,6 +414,24 @@ def _is_sopantyadvayamantyam_applicable(equation: str, _unused: int = 0) -> tupl
 
 		parse_s13_equation(equation)
 	except (SopantyadvayamantyamApplicabilityError, SolverError, TypeError) as error:
+		return False, str(error), None
+	return True, "", None
+
+
+def _is_ekanyunena_applicable(multiplicand: int, multiplier: int) -> tuple[bool, str, str | None]:
+	if isinstance(multiplicand, bool) or not isinstance(multiplicand, int) or multiplicand <= 0:
+		return False, "S14 requires a positive integer multiplicand.", None
+	if isinstance(multiplier, bool) or not isinstance(multiplier, int) or multiplier <= 0:
+		return False, "S14 requires a positive integer multiplier consisting entirely of digit 9.", None
+	if any(digit != "9" for digit in str(multiplier)):
+		return False, "S14 applies only when the multiplier consists entirely of digit 9 (9, 99, 999, ...).", None
+	return True, "", None
+
+
+def _is_yavadunam_applicable(number: int, _unused: int = 0) -> tuple[bool, str, str | None]:
+	try:
+		YavadunamSolver.validate_applicability(number)
+	except SolverError as error:
 		return False, str(error), None
 	return True, "", None
 
@@ -381,6 +466,15 @@ def check_sutra_applicability(
 		return _is_sesanyankenacaramen_applicable(operand_a, operand_b)
 	if sutra_id == "S13":
 		return _is_sopantyadvayamantyam_applicable(operand_a, operand_b)
+	if sutra_id == "S14":
+		return _is_ekanyunena_applicable(operand_a, operand_b)
+	if sutra_id == "S15":
+		return _is_yavadunam_applicable(operand_a, operand_b)
+	if sutra_id == "S17":
+		applicable, message = GunakasamuccayaSolver.validate_applicability(
+			str(operand_a)
+		)
+		return applicable, message, None
 	return True, "", None
 
 
@@ -419,6 +513,14 @@ def build_pipeline(sutra_id: str):
 		if sutra_id == "S12"
 		else SopantyadvayamantyamSolver(mathematics)
 		if sutra_id == "S13"
+		else EkanyunenaPurvenaSolver(mathematics)
+		if sutra_id == "S14"
+		else YavadunamSolver(mathematics)
+		if sutra_id == "S15"
+		else GunitasamuccayaSolver(mathematics)
+		if sutra_id == "S16"
+		else GunakasamuccayaSolver(mathematics)
+		if sutra_id == "S17"
 		else EkadhikenaPurvenaSolver(mathematics)
 	)
 	return (
@@ -436,7 +538,7 @@ def format_step_presentation(step) -> tuple[str, str]:
 	formatting helper for one step's already-computed solver output.
 	"""
 	if step.operation != "vertical_crosswise":
-		return step.expression, str(step.computed_value)
+		return step.expression, components.format_display_value(step.computed_value)
 
 	terms_by_position = step.computed_value
 	position_names = ("Units", "Tens", "Hundreds", "Thousands", "Ten-thousands")
@@ -460,6 +562,12 @@ def format_step_presentation(step) -> tuple[str, str]:
 def _operand_labels(sutra_id: str) -> tuple[str, str, str]:
 	if sutra_id == "S04":
 		return "Dividend", "Divisor", "÷"
+	if sutra_id == "S14":
+		return "Multiplicand", "All-9 multiplier", "×"
+	if sutra_id == "S15":
+		return "Number", "", "²"
+	if sutra_id == "S16":
+		return "Polynomial", "Known factor", "="
 	return "First number", "Second number", "×"
 
 
@@ -545,53 +653,107 @@ def _render_about_page() -> None:
 
 
 def _render_sutra_library_page(knowledge_base: KnowledgeBase) -> None:
-	st.markdown('<div class="sx-page-header">Sutra Library</div>', unsafe_allow_html=True)
 	st.markdown(
-		'<div class="sx-page-subtitle">This section contains the sutras currently supported by SutrixAI.</div>',
+		'<div class="sx-page-header sx-library-title">Sutra Library</div>',
 		unsafe_allow_html=True,
 	)
-	method_map = {v: k for k, v in METHOD_ORDER}
-	columns = st.columns(min(3, len(knowledge_base.sutras)) or 1)
-	for index, sutra in enumerate(knowledge_base.sutras):
-		method_label = method_map.get(sutra.sutra_id, sutra.name)
-		is_implemented = sutra.sutra_id in IMPLEMENTED_SUTRA_IDS
-		example = sutra.examples[0] if sutra.examples else {}
-		example_text = example.get("expression") or "—"
-		with columns[index % len(columns)]:
+	title_col, search_col = st.columns([1.25, 1])
+	with title_col:
+		st.markdown(
+			'<div class="sx-page-subtitle">Explore all 16 implemented Vedic Sutras, '
+			'organized by mathematical domain.</div>',
+			unsafe_allow_html=True,
+		)
+	with search_col:
+		search_query = st.text_input(
+			"Search Sutras",
+			placeholder="Search by name, Sanskrit, application, or ID",
+			label_visibility="collapsed",
+			key="sutra_library_search",
+		)
+
+	method_map = {sutra_id: label for label, sutra_id in METHOD_ORDER}
+	sections = []
+	for domain, sutra_ids in SUTRA_DOMAIN_IDS.items():
+		sutras = [
+			knowledge_base.get_sutra(sutra_id)
+			for sutra_id in sutra_ids
+		]
+		matches = [
+			sutra
+			for sutra in sutras
+			if sutra_matches_query(
+				sutra, search_query, TRADITIONAL_NAMES[sutra.sutra_id]
+			)
+		]
+		sections.append((domain, matches))
+
+	if search_query.strip() and not any(matches for _, matches in sections):
+		st.markdown(
+			'<div class="sx-library-empty">No Sutras match your search. '
+			'Try a different name, application, or ID.</div>',
+			unsafe_allow_html=True,
+		)
+		return
+
+	for domain, sutras in sections:
+		is_arithmetic = domain == "Arithmetic Sutras"
+		icon = "∑" if is_arithmetic else "x²"
+		slug = "arithmetic" if is_arithmetic else "algebraic"
+		description = (
+			"Sutras for arithmetic operations, multiplication, and numerical computation."
+			if is_arithmetic
+			else "Sutras for equations, polynomials, and algebraic expression manipulation."
+		)
+		with st.container(key=f"sx-library-{slug}"):
 			st.markdown(
 				f"""
-				<div class="sx-lib-card">
-					<div class="sx-lib-section-label">SUTRA</div>
-					<div class="sx-lib-name">{sutra.name}</div>
-					<div class="sx-lib-translit">{sutra.transliteration}</div>
-					<div class="sx-lib-row">
-						<div class="sx-lib-label">Status</div>
-						<div class="sx-lib-value">{"Implemented" if is_implemented else "Not Implemented"}</div>
+				<div class="sx-library-heading">
+					<div class="sx-library-domain-icon">{icon}</div>
+					<div class="sx-library-domain-copy">
+						<div class="sx-library-domain-title">{domain}</div>
+						<div class="sx-library-domain-description">{description}</div>
 					</div>
-					<div class="sx-lib-row">
-						<div class="sx-lib-label">Meaning</div>
-						<div class="sx-lib-value">{sutra.translation}</div>
-					</div>
-					<div class="sx-lib-row">
-						<div class="sx-lib-label">Operation</div>
-						<div class="sx-lib-value">{sutra.operations.get('primary', '—')}</div>
-					</div>
-					<div class="sx-lib-row">
-						<div class="sx-lib-label">Description</div>
-						<div class="sx-lib-value">{sutra.mathematical_interpretation.get('principle', '—')}</div>
-					</div>
-					<div class="sx-lib-row">
-						<div class="sx-lib-label">Example</div>
-						<div class="sx-lib-value">{example_text}</div>
-					</div>
+					<div class="sx-library-count">{len(SUTRA_DOMAIN_IDS[domain])} Sutras</div>
 				</div>
 				""",
 				unsafe_allow_html=True,
 			)
-			if is_implemented and st.button("Use Sutra", key=f"library_select_{sutra.sutra_id}", use_container_width=False):
-				st.session_state["selected_method"] = method_label
-				st.session_state["active_page"] = "Solver"
-				st.rerun()
+			if not sutras:
+				st.markdown(
+					'<div class="sx-library-no-domain-matches">No matching Sutras in this domain.</div>',
+					unsafe_allow_html=True,
+				)
+				continue
+			columns = st.columns(4)
+			for index, sutra in enumerate(sutras):
+				application_description = sutra.mathematical_interpretation.get(
+					"principle", ""
+				)
+				with columns[index % len(columns)]:
+					with st.container(key=f"sx-library-card-{sutra.sutra_id}"):
+						st.markdown(
+							f"""
+							<div class="sx-lib-card">
+								<div class="sx-library-card-top">
+									<span class="sx-library-id">{escape(sutra.sutra_id)}</span>
+								</div>
+								<div class="sx-library-sanskrit">{escape(sutra.sanskrit)}</div>
+								<div class="sx-library-transliteration">{escape(TRADITIONAL_NAMES[sutra.sutra_id])}</div>
+								<div class="sx-library-description">{escape(str(application_description))}</div>
+							</div>
+							""",
+							unsafe_allow_html=True,
+						)
+						if st.button(
+							"Use Sutra",
+							key=f"library_select_{sutra.sutra_id}",
+							help=f"Open {TRADITIONAL_NAMES[sutra.sutra_id]} in the Solver",
+							use_container_width=True,
+						):
+							st.session_state["selected_method"] = method_map[sutra.sutra_id]
+							st.session_state["active_page"] = "Solver"
+							st.rerun()
 
 
 def main() -> None:
@@ -634,11 +796,32 @@ def main() -> None:
 	first_label, second_label, operator_symbol = _operand_labels(sutra_id)
 	first_key, second_key = f"operand_a_{sutra_id}", f"operand_b_{sutra_id}"
 	presets = components.example_pairs(sutra_id)
-	default_first, default_second = presets[0] if presets else (0, 0)
+	default_first, default_second = (
+		(97, 0) if sutra_id == "S15" else presets[0] if presets else (0, 0)
+	)
 	if first_key not in st.session_state:
 		st.session_state[first_key] = default_first
 	if second_key not in st.session_state:
 		st.session_state[second_key] = default_second
+	if sutra_id == "S15":
+		st.session_state.setdefault(f"operation_{sutra_id}", "Square")
+	if sutra_id == "S16":
+		st.session_state.setdefault(
+			f"operation_{sutra_id}", "Verify factorization"
+		)
+		st.session_state.setdefault(
+			f"factors_{sutra_id}", "(x + 1), (x + 2), (x + 3)"
+		)
+		st.session_state.setdefault(
+			f"polynomial_{sutra_id}", "x^3 + 6x^2 + 11x + 6"
+		)
+		st.session_state.setdefault(f"known_factor_{sutra_id}", "x + 1")
+	if sutra_id == "S17":
+		st.session_state.setdefault(
+			f"factorized_polynomial_{sutra_id}",
+			"(x + 1)(x + 2)(x + 3)(x + 4)",
+		)
+		st.session_state.setdefault(f"expanded_polynomial_{sutra_id}", "")
 	if sutra_id == "S11":
 		st.session_state.setdefault(
 			f"equation_{sutra_id}", "(x+7)^4 + (x+5)^4 = 706"
@@ -686,6 +869,13 @@ def main() -> None:
 	with center_col:
 		st.markdown('<div class="sx-card">', unsafe_allow_html=True)
 		components.render_card_head("4", "Solve with User Input", "Enter values and see the step-by-step solution")
+		if sutra_id == "S10":
+			example_columns = st.columns([1, 3])
+			with example_columns[0]:
+				if st.button("Use Example", key="s10_use_example"):
+					for coefficient, value in zip(("a", "b", "c", "d"), (1, -4, 5, -2)):
+						st.session_state[f"operand_{coefficient}_S10"] = value
+					st.rerun()
 		with st.form(f"solve_form_{sutra_id}"):
 			st.markdown('<div style="margin-bottom:.5rem; color: var(--ink); font-weight: 600;">Manual Input</div>', unsafe_allow_html=True)
 			if sutra_id in ("S11", "S13"):
@@ -699,6 +889,79 @@ def main() -> None:
 				else:
 					st.caption("Enter exactly 1/AB + 1/AC = 1/AD + 1/BC, with A, B, C and D in arithmetic progression.")
 				operand_a, operand_b = equation, ""
+			elif sutra_id == "S15":
+				selected_operation = st.selectbox(
+					"Operation",
+					options=("Square", "Cube"),
+					key=f"operation_{sutra_id}",
+				)
+				operand_a = st.number_input(
+					first_label, min_value=1, step=1, key=first_key
+				)
+				operand_b = 0
+				st.caption(
+					f"{selected_operation} a positive integer sufficiently close to a "
+					"practical power-of-ten base using Yāvadūnam."
+				)
+			elif sutra_id == "S16":
+				selected_operation = st.selectbox(
+					"Operation",
+					options=(
+						"Verify factorization",
+						"Check coefficient sums",
+						"Complete known-factor cubic",
+					),
+					key=f"operation_{sutra_id}",
+				)
+				if selected_operation == "Verify factorization":
+					factor_text = st.text_input(
+						"Polynomial factors (comma-separated)",
+						key=f"factors_{sutra_id}",
+					)
+					polynomial_text = st.text_input(
+						"Expanded polynomial", key=f"polynomial_{sutra_id}"
+					)
+					operand_a, operand_b = factor_text, polynomial_text
+					st.caption(
+						"Use exact univariate polynomials, for example "
+						"(x + 1), (x + 2), (x + 3)."
+					)
+				elif selected_operation == "Check coefficient sums":
+					polynomial_text = st.text_input(
+						"Polynomial", key=f"polynomial_{sutra_id}"
+					)
+					operand_a, operand_b = polynomial_text, ""
+					st.caption(
+						"The coefficient sum is P(1); a zero sum indicates x - 1 "
+						"as a factor."
+					)
+				else:
+					polynomial_text = st.text_input(
+						"Monic cubic", key=f"polynomial_{sutra_id}"
+					)
+					known_factor_text = st.text_input(
+						"Known monic linear factor",
+						key=f"known_factor_{sutra_id}",
+					)
+					operand_a, operand_b = polynomial_text, known_factor_text
+					st.caption(
+						"Restricted to a monic cubic and a known monic linear factor "
+						"x + c with non-zero c."
+					)
+			elif sutra_id == "S17":
+				factorized_expression = st.text_input(
+					"Factorized polynomial",
+					key=f"factorized_polynomial_{sutra_id}",
+				)
+				expanded_expression = st.text_input(
+					"Expanded polynomial (optional)",
+					key=f"expanded_polynomial_{sutra_id}",
+				)
+				operand_a, operand_b = factorized_expression, expanded_expression
+				st.caption(
+					"Enter an explicit product of at least two linear factors in x. "
+					"No generic factorization is attempted."
+				)
 			elif sutra_id == "S12":
 				operand_a = st.number_input("Denominator D", min_value=2, step=1, key=first_key)
 				operand_b = 0
@@ -715,16 +978,63 @@ def main() -> None:
 				with equation_columns[3]:
 					operand_d = st.number_input(label_q, step=1, key=f"operand_d_{sutra_id}")
 				st.caption("Solve A(x + p) = B(x + q)")
+				if st.session_state.get(
+					f"sunyam_validation_failed_{sutra_id}", False
+				):
+					st.warning(
+						"⚠ p must be equal to q for Śūnyam Sāmyasamuccaye."
+					)
 			elif sutra_id == "S07":
-				equation_columns = st.columns(6)
-				labels = ("a", "b", "c", "d", "e", "f")
-				keys = tuple(f"operand_{name}_{sutra_id}" for name in labels)
-				operands = []
-				for column, label, key in zip(equation_columns, labels, keys):
+				st.markdown(
+					'<div style="background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:.55rem .7rem;margin:.05rem 0 .25rem;">'
+					'<div style="color:var(--ink);font-size:.7rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase;margin-bottom:.35rem;">Input Requirements</div>'
+					'<div style="display:grid;grid-template-columns:3.7rem 1fr;column-gap:.45rem;row-gap:.24rem;align-items:center;">'
+					'<div style="color:var(--muted);font-size:.64rem;font-weight:600;">Equations</div>'
+					'<div style="display:flex;gap:.55rem;color:var(--ink);font-size:.66rem;font-weight:600;white-space:nowrap;"><span>ax + by = c</span><span>dx + ey = f</span></div>'
+					'<div style="color:var(--muted);font-size:.64rem;font-weight:600;">Conditions</div>'
+					'<div style="color:var(--accent);font-size:.69rem;font-weight:700;white-space:nowrap;">af = cd&nbsp;&nbsp; bd ≠ ae</div>'
+					'<div style="grid-column:1 / -1;color:var(--muted);font-size:.67rem;">Equations must not be fully proportional.</div>'
+					'<div style="color:var(--muted);font-size:.64rem;font-weight:600;">Example</div>'
+					'<div style="color:var(--ink);font-size:.65rem;white-space:nowrap;">2x + 3y = 10&nbsp;&nbsp; 4x + 5y = 20</div></div></div>',
+					unsafe_allow_html=True,
+				)
+				validation_message = st.session_state.get(
+					f"s07_validation_message_{sutra_id}"
+				)
+				if validation_message:
+					st.warning(validation_message)
+				st.markdown(
+					'<div style="color:var(--ink);font-size:.75rem;font-weight:700;line-height:1.2;margin:0;">Equation 1 <span style="color:var(--muted);font-weight:500;">· ax + by = c</span></div>',
+					unsafe_allow_html=True,
+				)
+				first_equation_columns = st.columns(3)
+				first_values = []
+				for column, label in zip(first_equation_columns, ("a", "b", "c")):
 					with column:
-						operands.append(st.number_input(label, step=1, key=key))
-				operand_a, operand_b, operand_c, operand_d, operand_e, operand_f = operands
-				st.caption("Solve ax + by = c and dx + ey = f")
+						first_values.append(
+							st.number_input(
+								label,
+								step=1,
+								key=f"operand_{label}_{sutra_id}",
+							)
+						)
+				st.markdown(
+					'<div style="color:var(--ink);font-size:.75rem;font-weight:700;line-height:1.2;margin:0;">Equation 2 <span style="color:var(--muted);font-weight:500;">· dx + ey = f</span></div>',
+					unsafe_allow_html=True,
+				)
+				second_equation_columns = st.columns(3)
+				second_values = []
+				for column, label in zip(second_equation_columns, ("d", "e", "f")):
+					with column:
+						second_values.append(
+							st.number_input(
+								label,
+								step=1,
+								key=f"operand_{label}_{sutra_id}",
+							)
+						)
+				operand_a, operand_b, operand_c = first_values
+				operand_d, operand_e, operand_f = second_values
 			elif sutra_id == "S08":
 				equation_columns = st.columns(4)
 				labels = ("a", "b", "c", "d")
@@ -754,7 +1064,8 @@ def main() -> None:
 					with column:
 						operands.append(st.number_input(label, step=1, key=key))
 				operand_a, operand_b, operand_c, operand_d = operands
-				st.caption("Detect repeated factors in ax³ + bx² + cx + d")
+				with st.container(key="s10_input_requirements"):
+					components.render_s10_input_requirements()
 			else:
 				input_columns = st.columns([1, 0.16, 1])
 				with input_columns[0]:
@@ -770,10 +1081,40 @@ def main() -> None:
 		st.markdown('</div>', unsafe_allow_html=True)
 
 		if submitted:
-			if sutra_id == "S11":
+			if sutra_id == "S06" and operand_b != operand_d:
+				st.session_state.pop(solution_key, None)
+				st.session_state.pop(explanation_key, None)
+				st.session_state.pop(error_key, None)
+				st.session_state[f"sunyam_validation_failed_{sutra_id}"] = True
+				st.rerun()
+			elif sutra_id == "S06":
+				st.session_state.pop(f"sunyam_validation_failed_{sutra_id}", None)
+				st.session_state.pop(error_key, None)
+				applicable, guidance, recommendation = check_sutra_applicability(
+					sutra_id,
+					operand_a,
+					operand_b,
+					operand_c,
+					operand_d,
+				)
+			elif sutra_id == "S10":
+				applicable, guidance, recommendation = check_sutra_applicability(
+					sutra_id, operand_a, operand_b, operand_c, operand_d
+				)
+			elif sutra_id == "S11":
 				applicable, guidance, recommendation = True, "", None
+			elif sutra_id == "S16":
+				applicable, guidance, recommendation = True, "", None
+			elif sutra_id == "S17":
+				applicable, guidance, recommendation = check_sutra_applicability(
+					sutra_id, operand_a, 0
+				)
 			elif sutra_id == "S13":
 				applicable, guidance, recommendation = check_sutra_applicability(sutra_id, operand_a, 0)
+			elif sutra_id == "S15":
+				applicable, guidance, recommendation = check_sutra_applicability(
+					sutra_id, int(operand_a), 0
+				)
 			else:
 				applicable, guidance, recommendation = check_sutra_applicability(
 					sutra_id,
@@ -787,10 +1128,41 @@ def main() -> None:
 			if not applicable:
 				st.session_state.pop(solution_key, None)
 				st.session_state.pop(explanation_key, None)
-				st.session_state[error_key] = guidance + (f" {recommendation}" if recommendation else "")
+				if sutra_id == "S07":
+					st.session_state.pop(error_key, None)
+					st.session_state[f"s07_validation_message_{sutra_id}"] = (
+						_s07_ui_validation_message(
+							operand_a,
+							operand_b,
+							operand_c,
+							operand_d,
+							operand_e,
+							operand_f,
+							guidance,
+						)
+					)
+				else:
+					st.session_state[error_key] = guidance + (f" {recommendation}" if recommendation else "")
 				st.rerun()
 			try:
+				if sutra_id == "S07":
+					st.session_state.pop(f"s07_validation_message_{sutra_id}", None)
 				solution = (
+					solver.verify_factorization(operand_a, operand_b)
+					if sutra_id == "S16" and selected_operation == "Verify factorization"
+					else solver.coefficient_sum_check(operand_a)
+					if sutra_id == "S16" and selected_operation == "Check coefficient sums"
+					else solver.complete_known_factor(operand_a, operand_b)
+					if sutra_id == "S16"
+					else
+					solver.solve(operand_a, operand_b or None)
+					if sutra_id == "S17"
+					else
+					solver.cube(int(operand_a))
+					if sutra_id == "S15" and selected_operation == "Cube"
+					else solver.solve(int(operand_a))
+					if sutra_id == "S15"
+					else
 					solver.solve(operand_a)
 					if sutra_id in ("S11", "S12", "S13")
 					else solver.solve(int(operand_a), int(operand_b), int(operand_c), int(operand_d), int(operand_e), int(operand_f))
@@ -799,7 +1171,7 @@ def main() -> None:
 					if sutra_id == "S08"
 					else solver.solve(int(operand_a), int(operand_b), int(operand_c))
 					if sutra_id == "S09"
-					else solver.solve(int(operand_a), int(operand_b), int(operand_c), int(operand_d))
+					else solver.solve(operand_a, operand_b, operand_c, operand_d)
 					if sutra_id == "S10"
 					else solver.solve(int(operand_a), int(operand_b), int(operand_c), int(operand_d))
 					if sutra_id == "S06"
@@ -823,8 +1195,8 @@ def main() -> None:
 					if sutra_id in ("S09", "S11")
 					else str(final_answer)
 				)
-				history_operand_a = operand_a if sutra_id in ("S11", "S13") else int(operand_a)
-				history_operand_b = "" if sutra_id in ("S11", "S12", "S13") else int(operand_b)
+				history_operand_a = operand_a if sutra_id in ("S11", "S13", "S16", "S17") else int(operand_a)
+				history_operand_b = "" if sutra_id in ("S11", "S12", "S13", "S15", "S16", "S17") else int(operand_b)
 				_record_history_entry(method_label, sutra_id, history_operand_a, history_operand_b, result_text, explanation.verification["verified"])
 			except SolverError as error:
 				st.session_state.pop(solution_key, None)
@@ -833,10 +1205,17 @@ def main() -> None:
 			st.rerun()
 
 		if last_error is not None:
-			st.markdown(
-				f'<div class="sx-error"><div class="sx-error-title">Could not solve this input</div>{last_error}</div>',
-				unsafe_allow_html=True,
-			)
+			if sutra_id == "S10":
+				with st.container(key="s10_validation_error"):
+					st.markdown(
+						f'<div class="sx-error"><div class="sx-error-title">Could not solve this input</div>{last_error}</div>',
+						unsafe_allow_html=True,
+					)
+			else:
+				st.markdown(
+					f'<div class="sx-error"><div class="sx-error-title">Could not solve this input</div>{last_error}</div>',
+					unsafe_allow_html=True,
+				)
 		elif last_explanation is not None:
 			components.render_steps(last_explanation, format_step_presentation)
 			components.render_card_head("A", "AI Explanation (Why this works?)", "Understanding the sutra")
@@ -848,6 +1227,14 @@ def main() -> None:
 				st.caption("Enter an equation and select “Solve step-by-step” to generate a source-grounded derivation.")
 			elif sutra_id == "S13":
 				st.caption("Enter a supported reciprocal equation and select “Solve step-by-step” to apply Sopāntyadvayamantyam.")
+			elif sutra_id == "S14":
+				st.caption("Enter a positive multiplicand and an all-9 multiplier such as 9, 99, or 999.")
+			elif sutra_id == "S15":
+				st.caption("Choose squaring or cubing, then enter one positive integer near a power-of-ten base.")
+			elif sutra_id == "S16":
+				st.caption("Choose a coefficient-sum operation and enter the requested exact polynomial input.")
+			elif sutra_id == "S17":
+				st.caption("Supply an explicit linear-factor product to trace its successive differentials.")
 			else:
 				st.caption("Enter two numbers and select “Solve step-by-step” to generate a source-grounded derivation.")
 

@@ -52,6 +52,19 @@ from .sopantyadvayamantyam_solver import (
     SopantyadvayamantyamSolver,
     parse_s13_equation,
 )
+from .ekanyunena_purvena_solver import (
+    EkanyunenaPurvenaApplicabilityError,
+    EkanyunenaPurvenaSolver,
+)
+from .yavadunam_solver import YavadunamApplicabilityError, YavadunamSolver
+from .gunitasamuccaya_solver import (
+    GunitasamuccayaApplicabilityError,
+    GunitasamuccayaSolver,
+)
+from .gunakasamuccaya_solver import (
+    GunakasamuccayaApplicabilityError,
+    GunakasamuccayaSolver,
+)
 
 __all__ = [
     "InvalidOperandError",
@@ -84,4 +97,12 @@ __all__ = [
     "SopantyadvayamantyamApplicabilityError",
     "SopantyadvayamantyamSolver",
     "parse_s13_equation",
+    "EkanyunenaPurvenaApplicabilityError",
+    "EkanyunenaPurvenaSolver",
+    "YavadunamApplicabilityError",
+    "YavadunamSolver",
+    "GunitasamuccayaApplicabilityError",
+    "GunitasamuccayaSolver",
+    "GunakasamuccayaApplicabilityError",
+    "GunakasamuccayaSolver",
 ]

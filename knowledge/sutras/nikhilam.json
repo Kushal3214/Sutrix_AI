@@ -65,13 +65,14 @@
 
   "base_selection": {
     "description": "Select a convenient power-of-ten base to which the operands are suitably related.",
-    "supported_bases": [
+    "source_demonstrated_bases": [
       10,
       100,
       1000
     ],
     "general_pattern": "10^n",
     "selection_reason": "The base should make the deviations from the operands convenient.",
+    "implementation_note": "The source explicitly demonstrates bases including 100 and 1000. The implementation dynamically extends the same power-of-ten pattern to the operands' digit scale; larger powers are software generalizations, not separately attributed source examples.",
     "source_pages": [14, 17, 18, 19]
   },
 

@@ -34,6 +34,24 @@ def test_primary_source_example_detects_repeated_factor(pipeline) -> None:
     assert solution.verification.verification_result == (1, -4, 5, -2)
 
 
+def test_second_supported_example_detects_repeated_factor(pipeline) -> None:
+    _, _, solver = pipeline
+    solution = solver.solve(1, -5, 8, -4)
+
+    assert solution.repeated_factor == (1, -2)
+    assert solution.factor_multiplicity == 2
+    assert solution.residual_factor == (1, -1)
+    assert solution.verification.verified is True
+    assert solution.verification.verification_result == (1, -5, 8, -4)
+
+
+def test_cubic_with_three_distinct_roots_is_not_supported(pipeline) -> None:
+    _, _, solver = pipeline
+
+    with pytest.raises(CalanaKalanabhyamApplicabilityError, match="no repeated linear factor"):
+        solver.solve(1, -6, 11, -6)
+
+
 def test_primary_trace_explains_successive_differentials(pipeline) -> None:
     _, _, solver = pipeline
     solution = solver.solve(1, -4, 5, -2)
@@ -89,10 +107,13 @@ def test_constructed_triple_repeated_factor_is_detected(pipeline) -> None:
 def test_invalid_input_is_rejected(pipeline) -> None:
     _, _, solver = pipeline
 
-    with pytest.raises(InvalidOperandError, match="four exact integer coefficients"):
+    with pytest.raises(InvalidOperandError, match="integer coefficients \\(whole numbers\\)"):
         solver.solve("x", 0, 0, -1)
 
-    with pytest.raises(CalanaKalanabhyamApplicabilityError, match="degree-3"):
+    with pytest.raises(InvalidOperandError, match="negative values are allowed"):
+        solver.solve(1.5, -4, 5, -2)
+
+    with pytest.raises(CalanaKalanabhyamApplicabilityError, match="leading coefficient a must be non-zero"):
         solver.solve(0, 1, 0, -1)
 
 
