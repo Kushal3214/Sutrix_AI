@@ -38,6 +38,9 @@ from solvers import (
 	GunakasamuccayaSolver,
 )
 from ui import components
+from ui.auto_solver import render_auto_solver_page
+from ui.auto_styles import nav_css
+from ui.home import render_home_page
 from ui.copy import build_result_summary
 from ui.styles import base_css
 from ui.sutra_library import (
@@ -167,7 +170,7 @@ METHOD_ORDER = (
 IMPLEMENTED_SUTRA_IDS = frozenset(METHOD_METADATA)
 
 DEFAULT_PAGE = "Solver"
-NAV_ITEMS = ("Solver", "Sutra Library", "History", "About")
+NAV_ITEMS = ("Home", "Auto Solver", "Solver", "Sutra Library", "History", "About")
 
 
 st.set_page_config(
@@ -180,6 +183,7 @@ st.set_page_config(
 
 def inject_styles() -> None:
 	st.markdown(base_css(), unsafe_allow_html=True)
+	st.markdown(nav_css(), unsafe_allow_html=True)
 
 
 def _current_page() -> str:
@@ -577,7 +581,7 @@ def _sunyam_input_labels() -> tuple[str, str, str, str]:
 
 def _render_nav_bar(is_verified: bool) -> None:
 	page = _current_page()
-	brand_col, nav_col, badge_col = st.columns([2.2, 3.1, 1.1])
+	brand_col, nav_col, badge_col = st.columns([2.2, 3.9, 1.1])
 	with brand_col:
 		st.markdown(
 			'<div class="sx-brand">'
@@ -783,6 +787,19 @@ def main() -> None:
 
 	_render_nav_bar(is_verified=last_explanation is not None and last_explanation.verification["verified"])
 
+	if page == "Home":
+		render_home_page()
+		return
+	if page == "Auto Solver":
+		render_auto_solver_page(
+			knowledge_base=knowledge_base,
+			check_applicability=check_sutra_applicability,
+			build_pipeline=build_pipeline,
+			format_step=format_step_presentation,
+			record_history=_record_history_entry,
+			method_labels={sutra_id: label for label, sutra_id in METHOD_ORDER},
+		)
+		return
 	if page == "Sutra Library":
 		_render_sutra_library_page(knowledge_base)
 		return
