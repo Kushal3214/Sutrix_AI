@@ -119,6 +119,30 @@ _PAGE = """
     .sxa-text { color: var(--ink); font-size: .88rem; margin-bottom: .45rem; }
     .sxa-small { color: var(--muted); font-size: .78rem; }
 
+    @media (prefers-color-scheme: dark) {
+        [data-testid="stDialog"] [role="dialog"] {
+            background: #171b20 !important; color: #e6edf3;
+        }
+        [data-testid="stDialog"] [role="dialog"] [data-testid="stMarkdownContainer"] {
+            color: #e6edf3;
+        }
+        [data-testid="stDialog"] .sxa-sub-h,
+        [data-testid="stDialog"] .sxa-sanskrit,
+        [data-testid="stDialog"] .sxa-translit {
+            color: #55d2b3 !important;
+        }
+        [data-testid="stDialog"] .sxa-text,
+        [data-testid="stDialog"] .sxa-label,
+        [data-testid="stDialog"] .sxa-bullets,
+        [data-testid="stDialog"] .sxa-bullets li,
+        [data-testid="stDialog"] .sxa-small {
+            color: #c4cbd2 !important;
+        }
+        [data-testid="stDialog"] button[aria-label="Close"] {
+            color: #e6edf3 !important;
+        }
+    }
+
     /* home */
     .sxa-hero-title { color: var(--ink); font-size: clamp(2rem, 4vw, 2.7rem); font-weight: 800; letter-spacing: -.02em; line-height: 1.15; margin: .6rem 0 .3rem; }
     .sxa-hero-title span { color: var(--accent); }

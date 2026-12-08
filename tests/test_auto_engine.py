@@ -3,9 +3,11 @@
 import random
 
 import pytest
+import sympy
 
 from auto import AutoContext, Status, analyze
 from auto.adapters import MAX_INPUT_DIGITS, S12_MAX_DENOMINATOR
+from auto.models import PatternKind
 from main import build_pipeline, check_sutra_applicability
 
 CTX = AutoContext(check_sutra_applicability, build_pipeline)
@@ -40,6 +42,26 @@ def test_only_valid_sutras_are_offered_in_specificity_order(text, applicable, re
     assert ids(result.applicable) == applicable
     assert result.recommended.sutra_id == recommended
     assert not result.ambiguous
+
+
+@pytest.mark.parametrize(
+    "text, operand, expected",
+    [("25²", 25, 625), ("25^2", 25, 625), ("75²", 75, 5625), ("75^2", 75, 5625)],
+)
+def test_superscript_and_caret_squares_use_ekadhikena_and_match_sympy(
+    text, operand, expected
+):
+    result = analyze(text, CTX)
+
+    assert [(pattern.kind, pattern.operands) for pattern in result.detection.patterns] == [
+        (PatternKind.SQUARE, (operand,))
+    ]
+    assert result.recommended.sutra_id == "S05"
+    solution = result.recommended.solution
+    assert solution.operation == "squaring"
+    assert solution.result == expected
+    assert solution.verification.verified
+    assert sympy.Integer(solution.result) == sympy.Integer(operand) ** 2
 
 
 def test_recognising_a_pattern_does_not_qualify_a_sutra():
