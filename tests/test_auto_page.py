@@ -139,7 +139,12 @@ def test_ambiguous_reading_waits_for_the_user_then_solves():
 
 def test_auto_state_does_not_touch_manual_solver_state():
     app = submit(new_app(), "98 × 97")
-    manual_keys = [k for k in app.session_state.filtered_state if k.startswith(("solution_", "explanation_", "error_"))]
+    manual_keys = [
+        f"{prefix}{sutra_id}"
+        for _label, sutra_id in METHOD_ORDER
+        for prefix in ("solution_", "explanation_", "error_")
+        if f"{prefix}{sutra_id}" in app.session_state
+    ]
     assert manual_keys == []
     next(b for b in app.button if b.key == "nav_Solver").click().run()
     assert not app.exception

@@ -63,15 +63,16 @@ def history_entry(app, sutra_id):
 def manual_history_entry(sutra_id, numbers=(), texts=None, operation=None):
     app = AppTest.from_file(MAIN, default_timeout=30)
     app.session_state["selected_method"] = LABELS[sutra_id]
+    # Set form-backed widget keys before first render: this also ensures the
+    # correct conditional S16 inputs exist for the chosen operation.
+    if operation is not None:
+        app.session_state[f"operation_{sutra_id}"] = operation
+    for name, value in numbers:
+        app.session_state[f"operand_{name}_{sutra_id}"] = value
+    for key, value in (texts or {}).items():
+        app.session_state[key] = value
     app.run()
     assert not app.exception
-    if operation is not None:
-        app.selectbox(key=f"operation_{sutra_id}").set_value(operation).run()
-        assert not app.exception
-    for name, value in numbers:
-        app.number_input(key=f"operand_{name}_{sutra_id}").set_value(value)
-    for key, value in (texts or {}).items():
-        app.text_input(key=key).set_value(value)
     next(b for b in app.button if b.label == "Solve step-by-step").click().run()
     assert not app.exception
     assert f"explanation_{sutra_id}" in app.session_state, "manual solve did not produce a result"
@@ -167,7 +168,12 @@ def test_algebraic_example_buttons_fill_the_input_only():
 
 def test_manual_solver_and_other_pages_are_untouched_by_auto_algebra():
     app = submit(new_app(), "3x+2y=7, 2x+3y=8")
-    manual_keys = [k for k in app.session_state.filtered_state if k.startswith(("solution_", "explanation_", "error_"))]
+    manual_keys = [
+        f"{prefix}{sutra_id}"
+        for _label, sutra_id in METHOD_ORDER
+        for prefix in ("solution_", "explanation_", "error_")
+        if f"{prefix}{sutra_id}" in app.session_state
+    ]
     assert manual_keys == []
     for page in ("Solver", "Sutra Library", "History", "About"):
         next(b for b in app.button if b.key == f"nav_{page}").click().run()

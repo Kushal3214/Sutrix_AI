@@ -11,7 +11,7 @@ from auto.fallback import FallbackResult
 from auto.models import Status
 from auto.runner import ExecutionError
 from auto.validation import ValidationResult
-from main import NAV_ITEMS, build_pipeline, check_sutra_applicability
+from main import METHOD_ORDER, NAV_ITEMS, build_pipeline, check_sutra_applicability
 from ui import auto_solver
 
 MAIN = Path(__file__).parent.parent / "main.py"
@@ -439,7 +439,12 @@ def test_invalid_and_unsupported_inputs_are_explained_without_errors(text, offer
 def test_state_keys_stay_isolated_from_the_manual_solver():
     app = analyse(new_app(), "98 × 97")
     click(app, "auto_proceed")
-    leaked = [k for k in app.session_state.filtered_state if k.startswith(("solution_", "explanation_", "error_"))]
+    leaked = [
+        f"{prefix}{sutra_id}"
+        for _label, sutra_id in METHOD_ORDER
+        for prefix in ("solution_", "explanation_", "error_")
+        if f"{prefix}{sutra_id}" in app.session_state
+    ]
     assert leaked == []
 
 

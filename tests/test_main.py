@@ -339,12 +339,17 @@ def test_anurupye_ui_shows_input_requirements_without_initial_validation() -> No
     assert "4x + 5y = 20" in markdown
 
 
+
+
+def _set_solver_form_values_before_run(app, sutra_id, names, values):
+    """Initialize the intended form widgets by key before Streamlit renders them."""
+    for name, value in zip(names, values):
+        app.session_state[f"operand_{name}_{sutra_id}"] = value
+
 def test_anurupye_ui_shows_condition_comparison_only_after_invalid_solve() -> None:
     app = AppTest.from_file(Path(__file__).parent.parent / "main.py")
     app.session_state["selected_method"] = "Method 06 — Anurupye Shunyamanyat"
-    app.run()
-    for widget, value in zip(app.number_input, (2, 3, 10, 4, 5, 21)):
-        widget.set_value(value)
+    _set_solver_form_values_before_run(app, "S07", "abcdef", (2, 3, 10, 4, 5, 21))
     app.run()
 
     assert not app.exception
@@ -366,9 +371,7 @@ def test_anurupye_ui_shows_condition_comparison_only_after_invalid_solve() -> No
 def test_anurupye_ui_correction_clears_warning_and_runs_solver() -> None:
     app = AppTest.from_file(Path(__file__).parent.parent / "main.py")
     app.session_state["selected_method"] = "Method 06 — Anurupye Shunyamanyat"
-    app.run()
-    for widget, value in zip(app.number_input, (2, 3, 10, 4, 5, 21)):
-        widget.set_value(value)
+    _set_solver_form_values_before_run(app, "S07", "abcdef", (2, 3, 10, 4, 5, 21))
     app.run()
     next(
         button for button in app.button if button.label == "Solve step-by-step"
@@ -376,7 +379,7 @@ def test_anurupye_ui_correction_clears_warning_and_runs_solver() -> None:
 
     assert app.warning
     assert "solution_S07" not in app.session_state
-    app.number_input[5].set_value(20)
+    app.number_input(key="operand_f_S07").set_value(20)
     app.run()
     next(
         button for button in app.button if button.label == "Solve step-by-step"
@@ -414,10 +417,7 @@ def test_sunyam_ui_shows_warning_only_after_mismatched_solve_click() -> None:
     app.session_state["selected_method"] = "Method 05 — Śūnyam Sāmyasamuccaye"
     app.run()
 
-    app.number_input[0].set_value(9)
-    app.number_input[1].set_value(4)
-    app.number_input[2].set_value(7)
-    app.number_input[3].set_value(1)
+    _set_solver_form_values_before_run(app, "S06", "abcd", (9, 4, 7, 1))
     app.run()
 
     assert not app.exception
@@ -444,8 +444,7 @@ def test_sunyam_ui_rejects_equal_coefficients_only_after_solve_click() -> None:
     app.session_state["selected_method"] = "Method 05 — Śūnyam Sāmyasamuccaye"
     app.run()
 
-    for widget, value in zip(app.number_input, (7, 1, 7, 1)):
-        widget.set_value(value)
+    _set_solver_form_values_before_run(app, "S06", "abcd", (7, 1, 7, 1))
     app.run()
 
     assert not app.exception
@@ -475,10 +474,7 @@ def test_sunyam_ui_equal_factors_solve_without_warning() -> None:
     app.session_state["selected_method"] = "Method 05 — Śūnyam Sāmyasamuccaye"
     app.run()
 
-    app.number_input[0].set_value(9)
-    app.number_input[1].set_value(4)
-    app.number_input[2].set_value(7)
-    app.number_input[3].set_value(4)
+    _set_solver_form_values_before_run(app, "S06", "abcd", (9, 4, 7, 4))
     app.run()
 
     assert not app.exception
@@ -496,10 +492,7 @@ def test_sunyam_ui_correction_clears_warning_and_solves() -> None:
     app = AppTest.from_file(Path(__file__).parent.parent / "main.py")
     app.session_state["selected_method"] = "Method 05 — Śūnyam Sāmyasamuccaye"
     app.run()
-    app.number_input[0].set_value(9)
-    app.number_input[1].set_value(4)
-    app.number_input[2].set_value(7)
-    app.number_input[3].set_value(1)
+    _set_solver_form_values_before_run(app, "S06", "abcd", (9, 4, 7, 1))
     app.run()
     next(
         button for button in app.button if button.label == "Solve step-by-step"
@@ -508,7 +501,7 @@ def test_sunyam_ui_correction_clears_warning_and_solves() -> None:
     assert any("p must be equal to q" in warning.value for warning in app.warning)
     assert "solution_S06" not in app.session_state
 
-    app.number_input[3].set_value(4)
+    app.number_input(key="operand_d_S06").set_value(4)
     app.run()
 
     assert any("p must be equal to q" in warning.value for warning in app.warning)
