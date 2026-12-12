@@ -43,6 +43,20 @@ def test_independent_check_agrees_for_every_sutra_and_procedure():
     assert {"S16:coefficient_sum_check", "S16:verify_factorization", "S16:complete_known_factor"} <= covered
 
 
+def test_s11_large_magnitude_roots_pass_scale_aware_independent_validation():
+    text = "(x+1)^4 + (x-1)^4 = 100000000000000000000"
+    item = next(
+        assessment
+        for assessment in analyze(text, CTX).applicable
+        if assessment.sutra_id == "S11"
+    )
+
+    result = validate(item, execute(item, CTX).explanation)
+
+    assert result.match is True
+    assert "numeric roots" in result.via
+
+
 WRONG = {  # (input, sutra) -> a deliberately wrong answer in that sutra's real answer shape
     ("98 × 97", "S02"): 9507, ("652 × 43", "S03"): 28035, ("25²", "S05"): 626, ("47 × 99", "S14"): 4654,
     ("98²", "S15"): 9605, ("96³", "S15"): 884737,
@@ -84,6 +98,58 @@ def test_wrong_known_factor_quotient_and_false_claims_are_mismatches():
             forged = dataclasses.replace(assessment, request=dataclasses.replace(assessment.request, args=tuple(args)))
             if assessment.sutra_id == "S16":
                 assert validate(forged, SimpleNamespace(final_answer="")).match is False
+
+
+def test_s16_secondary_check_rejects_an_incorrect_displayed_coefficient_sum():
+    item = next(
+        assessment
+        for assessment in analyze("x^2 - 3x + 2", CTX).applicable
+        if assessment.sutra_id == "S16"
+    )
+    correct_answer = item.solution.normalization["answer"]
+    forged_answer = correct_answer.replace("Coefficient sum = 0", "Coefficient sum = 9")
+
+    assert validate(item, SimpleNamespace(final_answer=forged_answer)).match is False
+
+
+@pytest.mark.parametrize(
+    "field", ["derivative_coefficients", "relationship_coefficients"]
+)
+def test_s17_secondary_check_rejects_incorrect_structured_derivative_claims(field):
+    item = next(
+        assessment
+        for assessment in analyze("(x+1)(x+2)(x+3)", CTX).applicable
+        if assessment.sutra_id == "S17"
+    )
+    normalization = dict(item.solution.normalization)
+    claims = list(normalization[field])
+    claims[0] = (999, *claims[0][1:])
+    normalization[field] = tuple(claims)
+    forged_solution = dataclasses.replace(
+        item.solution, normalization=normalization
+    )
+    forged_assessment = dataclasses.replace(item, solution=forged_solution)
+    explanation = execute(item, CTX).explanation
+
+    assert validate(forged_assessment, explanation).match is False
+
+
+@pytest.mark.parametrize("field", ["expanded_polynomial", "supplied_polynomial"])
+def test_s17_secondary_check_rejects_incorrect_structured_expansion(field):
+    item = next(
+        assessment
+        for assessment in analyze("(x+1)(x+2)(x+3)", CTX).applicable
+        if assessment.sutra_id == "S17"
+    )
+    normalization = dict(item.solution.normalization)
+    normalization[field] = "x^3 + 6x^2 + 11x + 7"
+    forged_solution = dataclasses.replace(
+        item.solution, normalization=normalization
+    )
+    forged_assessment = dataclasses.replace(item, solution=forged_solution)
+    explanation = execute(item, CTX).explanation
+
+    assert validate(forged_assessment, explanation).match is False
 
 
 def test_validation_never_claims_a_pass_it_could_not_check():

@@ -29,8 +29,8 @@ def status_of(result, sutra_id):
         ("99 × 47", ["S14", "S03"], "S14"),
         ("47 × 99", ["S14", "S03"], "S14"),
         ("99 × 99", ["S15", "S14", "S02", "S03"], "S15"),
-        ("25²", ["S05", "S15", "S03"], "S05"),
-        ("25 × 25", ["S05", "S15", "S03"], "S05"),
+        ("25²", ["S05", "S03"], "S05"),
+        ("25 × 25", ["S05", "S03"], "S05"),
         ("98²", ["S15", "S02", "S03"], "S15"),
         ("96³", ["S15"], "S15"),
         ("1234 ÷ 112", ["S04"], "S04"),
@@ -42,6 +42,22 @@ def test_only_valid_sutras_are_offered_in_specificity_order(text, applicable, re
     assert ids(result.applicable) == applicable
     assert result.recommended.sutra_id == recommended
     assert not result.ambiguous
+
+
+@pytest.mark.parametrize(
+    ("number", "applicable"),
+    [(4, False), (5, True), (15, True), (16, False), (49, False), (50, True),
+     (150, True), (151, False), (450, False)],
+)
+def test_s15_manual_and_auto_applicability_share_the_half_base_boundary(
+    number, applicable
+):
+    manual = check_sutra_applicability("S15", number, 0)
+    automatic = analyze(f"{number}^2", CTX)
+    s15 = next(item for item in automatic.assessments if item.sutra_id == "S15")
+
+    assert manual[0] is applicable
+    assert (s15.sutra_id in ids(automatic.applicable)) is applicable
 
 
 @pytest.mark.parametrize(

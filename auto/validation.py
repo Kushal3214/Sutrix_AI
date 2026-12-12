@@ -15,8 +15,10 @@ validation that did not happen.
 from __future__ import annotations
 
 import re
+from collections.abc import Mapping
 from dataclasses import dataclass
 from fractions import Fraction
+from math import isfinite
 from typing import Any
 
 import sympy
@@ -45,6 +47,32 @@ class ValidationResult:
 
 def _parse(text: str):
     return parse_expr(text.replace(",", "*"), transformations=_TRANSFORMS, local_dict={"x": X, "y": Y})
+
+
+def _parse_exact(text: str):
+    expression = _parse(text)
+    return expression.xreplace(
+        {
+            value: sympy.Rational(str(value))
+            for value in expression.atoms(sympy.Float)
+        }
+    )
+
+
+def _polynomial_from_ascending(coefficients: Any) -> sympy.Poly:
+    if not isinstance(coefficients, (tuple, list)) or not coefficients:
+        raise ValueError("Missing structured polynomial coefficients.")
+    if any(
+        isinstance(value, bool)
+        or not isinstance(value, (int, Fraction, sympy.Rational))
+        for value in coefficients
+    ):
+        raise ValueError("Invalid structured polynomial coefficients.")
+    expression = sum(
+        (_num(value) * X**power for power, value in enumerate(coefficients)),
+        sympy.Integer(0),
+    )
+    return sympy.Poly(expression, X)
 
 
 def _pretty(expression) -> str:
@@ -170,9 +198,28 @@ def _check_s11(assessment: Assessment, answer: Any) -> ValidationResult:
     polynomial = sympy.Poly(sympy.expand((X + m + n) ** 4 + (X + m - n) ** 4 - p), X)
     expected = [complex(r) for r in polynomial.nroots(n=30)]
     got = [complex(getattr(r, "numeric_value", r)) for r in answer["roots"]]
-    scale = lambda z: 1 + abs(z) ** 4  # noqa: E731
-    residual_ok = all(abs(complex(polynomial.eval(z))) < 1e-6 * scale(z) for z in got)
-    covered = all(any(abs(target - z) < 1e-6 for z in got) for target in expected)
+    offsets = (complex(m + n), complex(m - n))
+    target_value = complex(p)
+    residual_ok = True
+    for root in got:
+        terms = tuple((root + offset) ** 4 for offset in offsets)
+        residual = sum(terms) - target_value
+        scale = max(1.0, *(abs(term) for term in terms), abs(target_value))
+        finite = all(
+            isfinite(component)
+            for value in (*terms, target_value, residual)
+            for component in (value.real, value.imag)
+        )
+        if not finite or not isfinite(scale) or abs(residual) > 1e-6 * scale:
+            residual_ok = False
+            break
+    covered = all(
+        any(
+            abs(target - value) <= 1e-6 * max(1.0, abs(target), abs(value))
+            for value in got
+        )
+        for target in expected
+    )
     fmt = lambda z: f"{z.real:.6g}" + (f" {'+' if z.imag >= 0 else '−'} {abs(z.imag):.6g}i" if abs(z.imag) > 1e-9 else "")  # noqa: E731
     return ValidationResult(
         "x = " + ", ".join(fmt(z) for z in got),
@@ -194,63 +241,197 @@ def _check_s13(assessment: Assessment, answer: Any) -> ValidationResult:
 
 
 def _check_s16_sums(assessment: Assessment, answer: Any) -> ValidationResult:
-    polynomial = sympy.expand(_parse(assessment.request.args[0]))
+    solution = assessment.solution
+    if solution is None or not isinstance(solution.normalization, Mapping):
+        raise ValueError("Structured S16 result is unavailable.")
+    data = solution.normalization
+    polynomial = sympy.expand(_parse_exact(assessment.request.args[0]))
     at_one, at_minus_one = polynomial.subs(X, 1), polynomial.subs(X, -1)
-    text = str(answer)
-    ok = ("x - 1 is indicated" in text) == (at_one == 0) and ("x + 1 is indicated" in text) == (at_minus_one == 0)
+    reported_sum = _num(data["coefficient_sum"])
+    reported_at_minus_one = _num(data["value_at_minus_one"])
+    has_x_minus_one = at_one == 0
+    has_x_plus_one = at_minus_one == 0
+    ok = (
+        reported_sum == at_one
+        and reported_at_minus_one == at_minus_one
+        and data["has_x_minus_one_factor"] is bool(has_x_minus_one)
+        and data["has_x_plus_one_factor"] is bool(has_x_plus_one)
+        and answer == data["answer"]
+    )
+    indicators = (
+        f"x - 1 factor={has_x_minus_one}; "
+        f"x + 1 factor={has_x_plus_one}"
+    )
     return ValidationResult(
-        text.split(";")[0] if ";" in text else text,
-        f"P(1) = {at_one}, P(−1) = {at_minus_one}",
+        str(answer),
+        f"P(1) = {at_one}, P(-1) = {at_minus_one}; {indicators}",
         ok,
-        "SymPy evaluation of the polynomial at 1 and −1",
+        "SymPy evaluation at ±1 compared with the reported sum and factor indicators",
     )
 
 
 def _check_s16_verify(assessment: Assessment, answer: Any) -> ValidationResult:
+    solution = assessment.solution
+    if solution is None or not isinstance(solution.normalization, Mapping):
+        raise ValueError("Structured S16 result is unavailable.")
+    data = solution.normalization
     factors, polynomial = assessment.request.args
-    product, claimed = sympy.expand(_parse(factors)), sympy.expand(_parse(polynomial))
+    product = sympy.expand(_parse_exact(factors))
+    claimed = sympy.expand(_parse_exact(polynomial))
+    factor_sum_product = product.subs(X, 1)
+    polynomial_sum = claimed.subs(X, 1)
+    reported_product = _polynomial_from_ascending(data["expanded_product"])
+    expansion_matches = sympy.Poly(product, X) == sympy.Poly(claimed, X)
+    sutra_match = factor_sum_product == polynomial_sum
+    ok = (
+        reported_product == sympy.Poly(product, X)
+        and _num(data["factor_sum_product"]) == factor_sum_product
+        and _num(data["polynomial_sum"]) == polynomial_sum
+        and data["sutra_match"] is bool(sutra_match)
+        and data["expansion_match"] is bool(expansion_matches)
+        and expansion_matches
+        and sutra_match
+        and answer == data["answer"]
+    )
     return ValidationResult(
-        "Claim verified",
-        f"Expanded product: {_pretty(product)}",
-        sympy.expand(product - claimed) == 0,
-        "SymPy exact expansion of the factors compared with the stated polynomial",
+        str(answer),
+        (
+            f"Expanded product: {_pretty(product)}; "
+            f"factor-sum product = {factor_sum_product}; polynomial sum = {polynomial_sum}"
+        ),
+        bool(ok),
+        "SymPy exact expansion and coefficient-sum comparison",
     )
 
 
 def _check_s16_known(assessment: Assessment, answer: Any) -> ValidationResult:
+    solution = assessment.solution
+    if solution is None or not isinstance(solution.normalization, Mapping):
+        raise ValueError("Structured S16 result is unavailable.")
+    data = solution.normalization
     polynomial_text, factor_text = assessment.request.args
-    quotient, remainder = sympy.div(sympy.Poly(_parse(polynomial_text), X), sympy.Poly(_parse(factor_text), X))
-    found = re.fullmatch(r".* = \((.*)\)\((.*)\)", str(answer))
-    if found is None:
-        return ValidationResult(str(answer), _pretty(quotient.as_expr()), None, "SymPy polynomial division", "The solver's answer text could not be read for comparison.")
-    shown_quotient = _parse(found.group(2))
-    ok = remainder.is_zero and sympy.expand(shown_quotient - quotient.as_expr()) == 0
+    polynomial = sympy.Poly(_parse_exact(polynomial_text), X)
+    factor = sympy.Poly(_parse_exact(factor_text), X)
+    quotient, remainder = sympy.div(polynomial, factor)
+    shown_quotient = sympy.Poly(_parse_exact(data["quotient_display"]), X)
+    constructed_product = _polynomial_from_ascending(data["constructed_product"])
+    factor_sum = factor.as_expr().subs(X, 1)
+    polynomial_sum = polynomial.as_expr().subs(X, 1)
+    quotient_sum = quotient.as_expr().subs(X, 1)
+    sutra_match = factor_sum * quotient_sum == polynomial_sum
+    expansion_matches = sympy.expand(factor.as_expr() * shown_quotient.as_expr()) == polynomial.as_expr()
+    ok = (
+        remainder.is_zero
+        and shown_quotient == quotient
+        and constructed_product == polynomial
+        and _num(data["known_factor_sum"]) == factor_sum
+        and _num(data["quotient_sum"]) == quotient_sum
+        and _num(data["polynomial_sum"]) == polynomial_sum
+        and data["sutra_match"] is bool(sutra_match)
+        and data["expansion_match"] is bool(expansion_matches)
+        and sutra_match
+        and expansion_matches
+        and answer == data["answer"]
+    )
     return ValidationResult(
-        f"quotient {found.group(2)}",
+        str(answer),
         f"quotient {_pretty(quotient.as_expr())}, remainder {_pretty(remainder.as_expr())}",
         bool(ok),
-        "SymPy exact polynomial division",
+        "SymPy exact polynomial division and reconstruction",
     )
 
 
 def _check_s17(assessment: Assessment, answer: Any) -> ValidationResult:
+    solution = assessment.solution
+    if solution is None or not isinstance(solution.normalization, Mapping):
+        raise ValueError("Structured S17 result is unavailable.")
+    data = solution.normalization
     factors_text, expanded_text = assessment.request.args
-    product = sympy.expand(_parse(factors_text))
-    count = len(re.findall(r"\(", factors_text))
-    consistent = sympy.Poly(product, X).degree() == count
+    product = sympy.expand(_parse_exact(factors_text))
+    factors = data["factors"]
+    if not isinstance(factors, (tuple, list)) or not 2 <= len(factors) <= 12:
+        raise ValueError("Structured S17 factor list is unavailable or invalid.")
+    factor_expressions = []
+    for factor in factors:
+        if not isinstance(factor, (tuple, list)) or len(factor) != 2:
+            raise ValueError("Invalid structured S17 linear factor.")
+        slope, constant = (_num(value) for value in factor)
+        if slope == 0:
+            raise ValueError("Structured S17 factors must be linear.")
+        factor_expressions.append(slope * X + constant)
+    structured_product = sympy.Poly(
+        sympy.expand(sympy.prod(factor_expressions)), X
+    )
+    reported_product = _polynomial_from_ascending(data["factor_product"])
+    input_poly = sympy.Poly(product, X)
+    reported_expansion = sympy.Poly(
+        _parse_exact(data["expanded_polynomial"]), X
+    )
     if expanded_text is None:
-        return ValidationResult(
-            f"{count} factors verified",
-            f"Expanded product: {_pretty(product)} (degree {sympy.Poly(product, X).degree()})",
-            consistent,
-            "SymPy exact expansion of the supplied factors",
+        claimed = product
+    else:
+        claimed = sympy.expand(_parse_exact(expanded_text))
+    reported_supplied = sympy.Poly(
+        _parse_exact(data["supplied_polynomial"]), X
+    )
+    expansion_matches = sympy.Poly(product, X) == sympy.Poly(claimed, X)
+    derivatives = data["derivative_coefficients"]
+    relationships = data["relationship_coefficients"]
+    records = data["derivatives"]
+    sympy_checks = data["sympy_checks"]
+    count = len(factors)
+    if not (
+        isinstance(derivatives, (tuple, list))
+        and isinstance(relationships, (tuple, list))
+        and isinstance(records, (tuple, list))
+        and isinstance(sympy_checks, (tuple, list))
+        and len(derivatives) == len(relationships) == len(records) == len(sympy_checks) == count
+        and len(solution.polynomial_derivatives) == count
+    ):
+        raise ValueError("Structured S17 derivative trace is incomplete.")
+
+    derivative_checks = []
+    for order in range(1, count + 1):
+        expected = sympy.Poly(sympy.diff(product, X, order), X)
+        reported_derivative = _polynomial_from_ascending(derivatives[order - 1])
+        reported_relationship = _polynomial_from_ascending(relationships[order - 1])
+        record = records[order - 1]
+        record_derivative = _polynomial_from_ascending(record["derivative"])
+        record_relationship = _polynomial_from_ascending(record["relationship"])
+        solution_derivative = _polynomial_from_ascending(
+            solution.polynomial_derivatives[order - 1]
         )
-    claimed = sympy.expand(_parse(expanded_text))
+        derivative_checks.append(
+            expected == reported_derivative
+            and expected == reported_relationship
+            and expected == record_derivative
+            and expected == record_relationship
+            and expected == solution_derivative
+            and record["order"] == order
+            and record["relationship_matches"] is True
+            and sympy_checks[order - 1] is True
+        )
+    structured_claim_matches = answer == data["result"]
+    verified = (
+        structured_product == input_poly
+        and reported_product == input_poly
+        and reported_expansion == input_poly
+        and reported_supplied == sympy.Poly(claimed, X)
+        and expansion_matches
+        and data["expansion_matches"] is bool(expansion_matches)
+        and all(derivative_checks)
+        and structured_claim_matches
+    )
+    orders = ", ".join(str(order) for order, matched in enumerate(derivative_checks, 1) if matched)
+    checked_orders = f"derivative orders {orders}" if orders else "no derivative orders"
     return ValidationResult(
-        "Expansion verified",
-        f"Expanded product: {_pretty(product)}",
-        consistent and sympy.expand(product - claimed) == 0,
-        "SymPy exact expansion compared with the stated polynomial",
+        str(answer),
+        (
+            f"Expanded product: {_pretty(product)}; {checked_orders} independently "
+            f"match the reported derivatives and factor identities"
+        ),
+        bool(verified),
+        "SymPy exact expansion and differentiation of every supplied factor order",
     )
 
 

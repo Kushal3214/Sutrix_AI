@@ -6,7 +6,7 @@ import cmath
 import re
 from dataclasses import dataclass
 from fractions import Fraction
-from math import isqrt
+from math import isfinite, isqrt
 from typing import Any
 
 from models import CalculationStep, Solution, Verification
@@ -235,16 +235,26 @@ class VyastiSamastiSolver:
         return Solution(**{**solution.__dict__, "verification": verification})
 
     def verify(self, solution: Solution) -> Verification:
-        """Substitute every returned root into the original equation."""
+        """Check each approximate root with a scale-aware residual."""
         m, n, p = solution.s11_parameters
         values = []
         verified = True
         for root in solution.roots:
             x_value = _root_numeric(root)
             centered = x_value + _numeric(m)
-            calculated = (centered + _numeric(n)) ** 4 + (centered - _numeric(n)) ** 4
+            first_term = (centered + _numeric(n)) ** 4
+            second_term = (centered - _numeric(n)) ** 4
+            target = _numeric(p)
+            calculated = first_term + second_term
             values.append(calculated)
-            if abs(calculated - _numeric(p)) > 1e-8:
+            residual = calculated - target
+            finite = all(
+                isfinite(component)
+                for value in (first_term, second_term, target, residual)
+                for component in (value.real, value.imag)
+            )
+            scale = max(1.0, abs(first_term), abs(second_term), abs(target))
+            if not finite or not isfinite(scale) or abs(residual) > 1e-8 * scale:
                 verified = False
         return Verification(
             verified=verified and bool(solution.roots),

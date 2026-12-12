@@ -31,6 +31,8 @@ from auto.validation import validate
 from ui import components
 from ui.auto_styles import page_css
 from ui.copy import build_result_summary
+from ui.decision_viewer import render_decision_viewer
+from ui.solution_graph import clear_solution_graph_state, render_solution_graph
 
 EXAMPLES = ("98 × 97", "25²", "47 × 99", "1234 ÷ 112", "1/19", "96³")
 ALGEBRA_EXAMPLES = (
@@ -139,8 +141,21 @@ def _bullets(items: list[str]) -> str:
 # --------------------------------------------------------------------------
 
 def _clear_results() -> None:
-    for key in ("auto_analysis", "auto_view", "auto_selected", "auto_error", "auto_fallback"):
+    for key in (
+        "auto_analysis",
+        "auto_view",
+        "auto_selected",
+        "auto_error",
+        "auto_fallback",
+        "auto_decision_viewer_visible",
+    ):
         st.session_state.pop(key, None)
+    clear_solution_graph_state("auto_graph_")
+
+
+def _toggle_decision_viewer() -> None:
+    key = "auto_decision_viewer_visible"
+    st.session_state[key] = not st.session_state.get(key, False)
 
 
 def _start_analysis(text: str, ctx: AutoContext) -> None:
@@ -148,7 +163,8 @@ def _start_analysis(text: str, ctx: AutoContext) -> None:
     st.session_state["auto_analysis"] = analyze(text, ctx)
     st.session_state["auto_run_id"] = st.session_state.get("auto_run_id", 0) + 1
     st.session_state["auto_view"] = "recommend"
-    for key in ("auto_selected", "auto_error", "auto_fallback"):
+    clear_solution_graph_state("auto_graph_")
+    for key in ("auto_selected", "auto_error", "auto_fallback", "auto_decision_viewer_visible"):
         st.session_state.pop(key, None)
 
 
@@ -172,6 +188,7 @@ def _back_to_recommendations() -> None:
     st.session_state["auto_view"] = "recommend"
     st.session_state.pop("auto_selected", None)
     st.session_state.pop("auto_error", None)
+    clear_solution_graph_state("auto_graph_")
 
 
 # --------------------------------------------------------------------------
@@ -197,7 +214,7 @@ def _render_input(ctx: AutoContext) -> None:
             with button_col:
                 st.form_submit_button(
                     "Analyse Problem",
-                    use_container_width=True,
+                    width="stretch",
                     on_click=_analyse_from_input,
                     args=(ctx,),
                 )
@@ -214,7 +231,7 @@ def _example_grid(prefix: str, examples: tuple[str, ...], rows: tuple[int, ...])
                     key=f"auto_ex_{prefix}_{examples.index(example)}",
                     on_click=_use_example,
                     args=(example,),
-                    use_container_width=True,
+                    width="stretch",
                 )
         index += width
 
@@ -275,7 +292,7 @@ def _show_details(info: dict[str, Any], title: str, why: str, reading: str) -> N
 
 def _details_button(item: Assessment, knowledge_base: Any, labels: Mapping[str, str], key: str) -> None:
     with st.container(key="auto_outline_" + key):
-        if st.button("View Sutra Details", key=key, use_container_width=True):
+        if st.button("View Sutra Details", key=key, width="stretch"):
             _show_details(
                 _sutra_info(knowledge_base, item.sutra_id, labels),
                 _title(item, labels),
@@ -340,6 +357,14 @@ def _render_reco_card(item: Assessment, info: dict[str, Any], knowledge_base: An
             + "</ol>",
             unsafe_allow_html=True,
         )
+        viewer_visible = st.session_state.get("auto_decision_viewer_visible", False)
+        st.button(
+            "Hide decision flow ↑" if viewer_visible else "Why This Sutra? ↓",
+            key="auto_decision_viewer_toggle",
+            on_click=_toggle_decision_viewer,
+            type="tertiary",
+            width="content",
+        )
         left, right = st.columns(2)
         with left:
             _details_button(item, knowledge_base, labels, "auto_details_reco")
@@ -349,7 +374,7 @@ def _render_reco_card(item: Assessment, info: dict[str, Any], knowledge_base: An
                 key="auto_proceed",
                 on_click=_select,
                 args=(_key(item),),
-                use_container_width=True,
+                width="stretch",
                 type="primary",
             )
 
@@ -390,22 +415,8 @@ def _render_alternatives(
                         key=f"auto_solve_{index}",
                         on_click=_select,
                         args=(_key(item),),
-                        use_container_width=True,
+                        width="stretch",
                     )
-
-
-def _render_rejected(rejected: tuple[Assessment, ...], labels: Mapping[str, str]) -> None:
-    if not rejected:
-        return
-    with st.expander(f"Checked but not applicable ({len(rejected)})"):
-        for item in rejected:
-            if item.status is Status.OUTSIDE_AUTO_LIMITS:
-                verdict = "Outside Auto Solver limits"
-            elif item.status is Status.ERROR:
-                verdict = "Solver error"
-            else:
-                verdict = "Not applicable"
-            st.markdown(f"**{escape(_title(item, labels))}** — {verdict}  \n{escape(item.reason)}")
 
 
 def _render_recommendation(analysis: Any, knowledge_base: Any, labels: Mapping[str, str]) -> None:
@@ -424,9 +435,13 @@ def _render_recommendation(analysis: Any, knowledge_base: Any, labels: Mapping[s
         else:
             _render_choose_card()
             alternatives = analysis.applicable
-        if alternatives:
-            _render_alternatives(alternatives, knowledge_base, labels, analysis.recommended is None)
-    _render_rejected(analysis.rejected, labels)
+
+    if analysis.recommended is None:
+        render_decision_viewer(analysis, labels)
+    elif st.session_state.get("auto_decision_viewer_visible", False):
+        render_decision_viewer(analysis, labels, expanded=True)
+    if alternatives:
+        _render_alternatives(alternatives, knowledge_base, labels, analysis.recommended is None)
 
 
 # --------------------------------------------------------------------------
@@ -460,12 +475,12 @@ def _render_validation(result: Any, explanation: Any) -> None:
         st.markdown(
             '<table class="sxa-valid">'
             f"<tr><td>SutrixAI result</td><td>{escape(result.sutrix)}</td></tr>"
-            f"<tr><td>SymPy result</td><td>{escape(result.independent)}</td></tr>"
+            f"<tr><td>Independent result</td><td>{escape(result.independent)}</td></tr>"
             f'<tr><td>Match</td><td class="{css}">{verdict}</td></tr></table>',
             unsafe_allow_html=True,
         )
         if result.match is True:
-            note = f"Verified via: {escape(result.via)}.<br>Both results match. The solution is correct."
+            note = f"Independent check passed for the claims shown above ({escape(result.via)})."
             css_note = "sxa-note-ok"
         elif result.match is False:
             note = (
@@ -501,7 +516,7 @@ def _render_error(item: Assessment, message: str, knowledge_base: Any, labels: M
                     "← Return to Recommendations",
                     key="auto_return",
                     on_click=_back_to_recommendations,
-                    use_container_width=True,
+                    width="stretch",
                 )
         with right:
             _details_button(item, knowledge_base, labels, "auto_details_error")
@@ -554,6 +569,7 @@ def _render_solved(
         )
 
     left_col, right_col = st.columns([1.45, 1], gap="medium")
+    validation = validate(item, explanation)
     with left_col:
         with st.container(key="auto_card_steps"):
             _head("1", "Step-by-step solution")
@@ -563,7 +579,7 @@ def _render_solved(
     with right_col:
         with st.container(key="auto_final_answer"):  # CSS hides the shared renderer's "6 Result" header
             components.render_final_answer(explanation)
-        _render_validation(validate(item, explanation), explanation)
+        _render_validation(validation, explanation)
         st.markdown('<div class="sxa-small" style="margin:.2rem 0 .5rem;">✓ Saved to History</div>', unsafe_allow_html=True)
         with st.container(key="auto_outline_download"):
             st.download_button(
@@ -572,15 +588,25 @@ def _render_solved(
                 file_name=f"sutrix_ai_auto_{item.sutra_id}_explanation.txt",
                 mime="text/plain",
                 key=f"auto_download_{run_id}_{item.sutra_id}",
-                use_container_width=True,
+                width="stretch",
             )
         with st.container(key="auto_outline_back"):
             st.button(
                 "← Back to recommendations",
                 key="auto_back",
                 on_click=_back_to_recommendations,
-                use_container_width=True,
+                width="stretch",
             )
+
+    if (
+        execution.solution.verification.verified is True
+        and explanation.verification.get("verified") is True
+        and validation.match is True
+    ):
+        render_solution_graph(
+            execution.solution,
+            key=f"auto_graph_{run_id}_{item.sutra_id}",
+        )
 
 
 # --------------------------------------------------------------------------
@@ -635,7 +661,7 @@ def _render_no_match(analysis: Any, labels: Mapping[str, str]) -> None:
             )
         for note in detection.notes:
             st.markdown(f'<div class="sxa-small">{escape(note)}</div>', unsafe_allow_html=True)
-    _render_rejected(analysis.rejected, labels)
+    render_decision_viewer(analysis, labels)
 
     if not text.strip() or len(text) > 200:
         return  # nothing sensible to hand to SymPy

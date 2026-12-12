@@ -80,7 +80,11 @@ def test_near_base_product_is_recommended_first_and_solved_only_on_request():
     text = page_text(app)
     assert "Best Match" in text and "S02" in text and "Final Answer" not in text
     assert not history_of(app)  # analysing never solves or records anything
-    assert "Checked but not applicable (1)" in [e.label for e in app.expander]
+    assert not any(e.label.startswith("Checked but not applicable") for e in app.expander)
+
+    next(b for b in app.button if b.key == "auto_decision_viewer_toggle").click().run()
+    text = page_text(app)
+    assert "Rejected — not applicable" in text
 
     proceed(app)
     text = page_text(app)

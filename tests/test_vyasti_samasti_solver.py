@@ -1,6 +1,7 @@
 from fractions import Fraction
 
 import pytest
+import sympy
 
 from decoder import SanskritInterpreter, SutraDecoder
 from knowledge import KnowledgeBase
@@ -10,6 +11,9 @@ from solvers import (
     VyastiSamastiApplicabilityError,
     VyastiSamastiSolver,
 )
+from solvers.nikhilam_solver import VerificationError
+
+X = sympy.Symbol("x")
 
 
 @pytest.fixture
@@ -57,6 +61,36 @@ def test_fractional_parameters_are_supported(pipeline) -> None:
     )
     assert Fraction(0) in solution.roots
     assert solution.verification.verified is True
+
+
+def test_large_magnitude_roots_pass_scale_aware_verification(pipeline) -> None:
+    _, _, solver = pipeline
+    p = 10**20
+
+    solution = solver.solve(
+        "(x+1)^4 + (x-1)^4 = 100000000000000000000"
+    )
+    expected = sympy.Poly((X + 1) ** 4 + (X - 1) ** 4 - p, X).nroots(n=40)
+    roots = [
+        complex(root.numeric_value if isinstance(root, S11Root) else root)
+        for root in solution.roots
+    ]
+
+    assert solution.verification.verified is True
+    assert all(
+        min(abs(complex(expected_root) - root) for root in roots)
+        <= 1e-6 * max(1.0, abs(complex(expected_root)))
+        for expected_root in expected
+    )
+
+
+def test_ill_conditioned_large_offset_is_not_reported_as_verified(pipeline) -> None:
+    _, _, solver = pipeline
+
+    with pytest.raises(VerificationError, match="substitution verification"):
+        solver.solve(
+            "(x+10000000000000001)^4 + (x+9999999999999999)^4 = 16"
+        )
 
 
 def test_non_symmetric_x_coefficients_are_rejected(pipeline) -> None:

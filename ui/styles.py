@@ -14,7 +14,7 @@ ERROR = "#c85757"
 ERROR_SOFT = "#fbeeee"
 INK = "#16232b"
 MUTED = "#5c7180"
-PAPER = "#f4f7f9"
+PAPER = "#f8fbfa"
 PANEL = "#ffffff"
 LINE = "#dfe6ec"
 
@@ -58,9 +58,90 @@ def base_css() -> str:
     }}
     html, body {{ color-scheme: light; }}
     .stApp {{ background: var(--paper); color: var(--ink); color-scheme: light; }}
-    .block-container {{ max-width: 1440px; padding: 1rem 1.1rem 2.2rem; }}
+    .block-container {{ max-width: 1560px; padding: 1.35rem clamp(1rem, 2.5vw, 2.5rem) 2.5rem; }}
     header[data-testid="stHeader"] {{ background: transparent; }}
     h1, h2, h3, p, label, button, span, div {{ font-family: {FONT_SANS}; }}
+    /* ---- Expo Edition sidebar ---- */
+    section[data-testid="stSidebar"] {{
+        background: linear-gradient(180deg, #003d3a 0%, #004b43 100%);
+        border-right: 1px solid rgba(255,255,255,.08);
+    }}
+    section[data-testid="stSidebar"] > div:first-child {{ background: transparent; }}
+    [data-testid="stSidebarCollapseButton"] {{
+        opacity: 1 !important; visibility: visible !important;
+    }}
+    [data-testid="stSidebarCollapseButton"] button {{
+        color: #d9f4eb !important; opacity: 1 !important; visibility: visible !important;
+    }}
+    [data-testid="stSidebarCollapseButton"] [data-testid="stIconMaterial"] {{
+        color: #d9f4eb !important;
+    }}
+    [data-testid="stExpandSidebarButton"] {{
+        background: #d9f4eb !important; border: 1px solid #b9ead9 !important; border-radius: 8px !important;
+        color: #0e6f5d !important; opacity: 1 !important; visibility: visible !important; z-index: 1001 !important;
+    }}
+    [data-testid="stExpandSidebarButton"] [data-testid="stIconMaterial"] {{
+        color: #0e6f5d !important;
+    }}
+    section[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] {{ color: #e8f5f1; }}
+    .sx-sidebar-brand {{
+        align-items: center; display: flex; gap: .75rem; margin: .55rem .25rem 1.65rem;
+        min-height: 3.5rem;
+    }}
+    section[data-testid="stSidebar"] .sx-brand-glyph {{
+        color: #75e2c2; font-family: {FONT_DEVANAGARI}; font-size: 2rem; font-weight: 700;
+    }}
+    section[data-testid="stSidebar"] .sx-brand-name {{
+        color: #fff; font-size: 1.2rem; font-weight: 800; letter-spacing: -.02em; line-height: 1.15;
+    }}
+    section[data-testid="stSidebar"] .sx-brand-name span {{ color: #50d6ae; }}
+    section[data-testid="stSidebar"] .sx-brand-sub {{
+        color: #b7d4ce; font-size: .68rem; line-height: 1.4; margin-top: .2rem;
+    }}
+    section[data-testid="stSidebar"] [class*="st-key-nav_"] {{
+        margin: .22rem 0;
+    }}
+    section[data-testid="stSidebar"] [class*="st-key-nav_"] button {{
+        align-items: center !important; background: transparent !important; border: 1px solid transparent !important;
+        border-radius: 10px !important; box-shadow: none !important; color: #e3f0ed !important;
+        justify-content: flex-start !important; min-height: 2.75rem !important; padding: .5rem .75rem !important;
+        text-align: left !important; transition: background .16s ease, color .16s ease;
+    }}
+    section[data-testid="stSidebar"] [class*="st-key-nav_"] button p {{
+        color: inherit !important; font-size: .9rem !important; font-weight: 600 !important;
+    }}
+    section[data-testid="stSidebar"] [class*="st-key-nav_"] button::before {{
+        color: #a7d2c8; content: "•"; flex: 0 0 1.65rem; font-size: 1.15rem; line-height: 1;
+        text-align: center;
+    }}
+    section[data-testid="stSidebar"] [class*="st-key-nav_Home"] button::before {{ content: "⌂"; }}
+    section[data-testid="stSidebar"] [class*="st-key-nav_Auto-Solver"] button::before {{ content: "✦"; }}
+    section[data-testid="stSidebar"] [class*="st-key-nav_Solver"] button::before {{ content: "▦"; }}
+    section[data-testid="stSidebar"] [class*="st-key-nav_Sutra-Library"] button::before {{ content: "◫"; }}
+    section[data-testid="stSidebar"] [class*="st-key-nav_History"] button::before {{ content: "◷"; }}
+    section[data-testid="stSidebar"] [class*="st-key-nav_About"] button::before {{ content: "ⓘ"; }}
+    section[data-testid="stSidebar"] [class*="st-key-nav_"] button[data-testid="stBaseButton-secondary"]:hover {{
+        background: rgba(224,255,246,.11) !important; border-color: rgba(224,255,246,.08) !important;
+        color: #fff !important;
+    }}
+    section[data-testid="stSidebar"] [class*="st-key-nav_"] button[data-testid="stBaseButton-primary"] {{
+        background: #d9f4eb !important; border-color: #b9ead9 !important; box-shadow: inset 3px 0 #19a77d !important;
+        color: #063e37 !important;
+    }}
+    section[data-testid="stSidebar"] [class*="st-key-nav_"] button[data-testid="stBaseButton-primary"]::before {{
+        color: #087b5c;
+    }}
+    section[data-testid="stSidebar"] [class*="st-key-nav_"] button[data-testid="stBaseButton-primary"] p {{
+        color: #063e37 !important;
+    }}
+    section[data-testid="stSidebar"] [class*="st-key-nav_"] button:focus-visible {{
+        outline: 2px solid #78e2c3 !important; outline-offset: 2px;
+    }}
+    section[data-testid="stSidebar"] hr.sx-sidebar-divider {{
+        border-color: rgba(204,238,229,.25); margin: .85rem .25rem;
+    }}
+    .sx-status-row {{ display: flex; justify-content: flex-end; margin: 0 0 .45rem; }}
+    .sx-status-row .sx-badge-verified, .sx-status-row .sx-badge-neutral {{ min-width: 8.5rem; }}
     /* ---- Remove Streamlit's default vertical gaps that create dead space ---- */
     div[data-testid="stVerticalBlock"] {{ gap: .55rem; }}
     div[data-testid="stForm"] {{ border: 0; padding: 0; }}
@@ -310,7 +391,7 @@ def base_css() -> str:
     @media (max-width: 900px) {{
         .sx-topbar {{ align-items: flex-start; flex-direction: column; gap: .5rem; }}
         .sx-nav {{ flex-wrap: wrap; gap: .5rem; }}
-        .block-container {{ padding: .7rem .6rem 1.6rem; }}
+        .block-container {{ padding: .85rem .75rem 1.75rem; }}
         .sx-pipeline {{ flex-direction: column; }}
         .sx-library-title {{ font-size: 1.65rem; }}
         .sx-library-heading {{ align-items: flex-start; flex-wrap: wrap; }}

@@ -593,6 +593,39 @@ def test_history_records_successful_solves() -> None:
     assert history[0]["verified"] is True
 
 
+def test_history_dataframe_displays_mixed_inputs_as_strings() -> None:
+    app = AppTest.from_file(Path(__file__).parents[1] / "main.py")
+    history = [
+        {
+            "method": "Expression",
+            "sutra_id": "S13",
+            "input_a": "1/(x+1)",
+            "input_b": "",
+            "result": "1",
+            "verified": True,
+        },
+        {
+            "method": "Arithmetic",
+            "sutra_id": "S02",
+            "input_a": 98,
+            "input_b": 97,
+            "result": "9506",
+            "verified": True,
+        },
+    ]
+    app.session_state["active_page"] = "History"
+    app.session_state["history"] = history
+    app.run()
+
+    assert not app.exception
+    frame = app.dataframe[0].value
+    assert frame["Input 1"].tolist() == ["1/(x+1)", "98"]
+    assert frame["Input 2"].tolist() == ["", "97"]
+    assert frame["Result"].tolist() == ["1", "9506"]
+    assert app.session_state["history"][1]["input_a"] == 98
+    assert app.session_state["history"][1]["input_b"] == 97
+
+
 def test_s10_user_coefficients_survive_solve_rerun() -> None:
     app = AppTest.from_file(Path(__file__).parents[1] / "main.py")
     app.session_state["selected_method"] = "Method 09 — Calana-Kalanābhyām"

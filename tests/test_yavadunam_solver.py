@@ -56,7 +56,7 @@ def test_source_scoped_squaring_examples(pipeline, number, expected) -> None:
 
 @pytest.mark.parametrize(
     ("number", "expected_square", "expected_cube"),
-    [(1, 1, 1), (2, 4, 8), (3, 9, 27), (4, 16, 64)],
+    [(5, 25, 125), (6, 36, 216), (9, 81, 729)],
 )
 def test_small_positive_inputs_normalize_square_and_cube(
     pipeline, number, expected_square, expected_cube
@@ -128,12 +128,37 @@ def test_excess_square_carry_and_near_base_transition(pipeline) -> None:
     )
 
 
-@pytest.mark.parametrize("number", [0, -1, 1600])
+@pytest.mark.parametrize("number", [0, -1, 1, 4, 16, 450, 1600])
 def test_non_applicable_input_is_rejected(pipeline, number) -> None:
     _, _, solver = pipeline
 
     with pytest.raises(YavadunamApplicabilityError):
         solver.solve(number)
+
+
+@pytest.mark.parametrize(
+    ("number", "expected_base", "applicable"),
+    [
+        (5, 10, True),
+        (15, 10, True),
+        (4, 10, False),
+        (16, 10, False),
+        (50, 100, True),
+        (150, 100, True),
+        (49, 100, False),
+        (151, 100, False),
+    ],
+)
+def test_symmetric_half_base_applicability_boundary(
+    pipeline, number, expected_base, applicable
+) -> None:
+    _, _, solver = pipeline
+
+    if applicable:
+        assert solver.validate_applicability(number) == expected_base
+    else:
+        with pytest.raises(YavadunamApplicabilityError):
+            solver.validate_applicability(number)
 
 
 def test_non_integer_input_is_rejected(pipeline) -> None:

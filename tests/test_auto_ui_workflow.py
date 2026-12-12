@@ -70,15 +70,43 @@ def test_existing_default_landing_page_is_unchanged():
 def test_home_page_content_and_links():
     app = new_app("Home")
     text = page_text(app)
-    assert "Welcome to" in text and "SutrixAI" in text and "Vedic Mathematical Methods" in text
+    assert "SutrixAI" in text
+    assert "Explainable Vedic Mathematical Intelligence" in text
+    assert "Explainable" in text and "Interactive" in text and "Verified" in text
+    assert "Sutra in Action" in text and "Live Demo — See It in Action" not in text
+    assert "Explore Example" in text and "See Live Demo" not in text
+    assert "🏆 Expo Edition" not in text
+    for item in ("निखिलं", "98 × 97", "100", "−2, −3", "Cross-subtraction", "06", "9506"):
+        assert item in text
+    assert "How SutrixAI Works" in text and "SymPy" in text
+    assert "16 Sutra Modules" in text and "Symbolic AI" in text
+    assert "Step-by-Step Reasoning" in text
+    for item in (
+        "16 Sutra Modules",
+        "SymPy Verification",
+        "Registered mathematical methods with structured knowledge.",
+        "Rule-based identification of applicable Vedic methods.",
+        "Independent mathematical checking of computed results.",
+        "Clear explanations of how solutions are derived.",
+    ):
+        assert item in text
     labels = [b.label for b in app.button]
-    assert "Get Started →" in labels and labels.count("Open") == 4
-    click(app, "home_get_started")
+    assert "Try Auto Solver" in labels and "Solve This Example" in labels and labels.count("Open") == 4
+    click(app, "home_try_auto")
     assert app.session_state["active_page"] == "Auto Solver"
     for card, page in (("Manual_Solver", "Solver"), ("Sutra_Library", "Sutra Library"), ("History", "History"), ("Auto_Solver", "Auto Solver")):
         app = new_app("Home")
         click(app, f"home_open_{card}" if card != "Manual_Solver" else "home_open_Solver")
         assert app.session_state["active_page"] == page
+
+
+def test_solve_this_example_opens_existing_nikhilam_solver_with_example():
+    app = new_app("Home")
+    click(app, "home_run_demo")
+    assert app.session_state["active_page"] == "Solver"
+    assert app.session_state["selected_method"] == "Method 01 — Nikhilam Navatashcaramam Dashatah"
+    assert app.number_input(key="operand_a_S02").value == 98
+    assert app.number_input(key="operand_b_S02").value == 97
 
 
 def test_every_page_renders_without_error():
@@ -139,6 +167,36 @@ def test_analysis_shows_syntax_only_and_a_best_match_with_sourced_reasons():
     assert "Other applicable sutras" in text and "S03" in text
     assert "Final Answer" not in text and not history_of(app)
     assert "%" not in text.split("Why this sutra?")[1].split("Other applicable")[0]  # no invented confidence
+
+
+def test_decision_viewer_entry_opens_one_full_width_flow_and_resets_on_new_input():
+    app = analyse(new_app(), "98 × 97")
+    viewer_label = "Why This Sutra? — AI Decision Flow"
+    assert not any(expander.label == viewer_label for expander in app.expander)
+    assert any(button.key == "auto_decision_viewer_toggle" for button in app.button)
+
+    click(app, "auto_decision_viewer_toggle")
+    viewers = [expander for expander in app.expander if expander.label == viewer_label]
+    assert len(viewers) == 1 and viewers[0].proto.expanded
+    assert not any(expander.label.startswith("Checked but not applicable") for expander in app.expander)
+    assert "Candidate applicability evaluation" in page_text(app)
+    assert app.session_state["auto_decision_viewer_visible"] is True
+
+    click(app, "auto_decision_viewer_toggle")
+    assert not any(expander.label == viewer_label for expander in app.expander)
+    assert app.session_state["auto_decision_viewer_visible"] is False
+
+    click(app, "auto_decision_viewer_toggle")
+    assert len([expander for expander in app.expander if expander.label == viewer_label]) == 1
+
+    click(app, "auto_change")
+    assert "auto_decision_viewer_visible" not in app.session_state
+    assert not any(expander.label == viewer_label for expander in app.expander)
+
+    analyse(app, "1/19")
+    viewers = [expander for expander in app.expander if expander.label == viewer_label]
+    assert len(viewers) == 1 and not viewers[0].proto.expanded
+    assert "Ambiguous — no Sutra selected" in page_text(app)
 
 
 def test_primary_recommendation_requires_proceed_to_solve():
@@ -299,6 +357,20 @@ def test_validation_panel_reports_not_checked_when_the_check_cannot_run(monkeypa
     assert 'class="sxa-ok"' not in text and "The solution is correct" not in text
 
 
+def test_validation_panel_scopes_its_success_message_to_the_independent_check(monkeypatch):
+    passed = ValidationResult(
+        "9506", "9506", True, "SymPy exact integer arithmetic: 98 × 97"
+    )
+    monkeypatch.setattr(auto_solver, "validate", lambda item, explanation: passed)
+    app = analyse(new_app(), "98 × 97")
+    click(app, "auto_proceed")
+    text = page_text(app)
+
+    assert "Independent result" in text
+    assert "Independent check passed for the claims shown above" in text
+    assert "Both results match" not in text and "The solution is correct" not in text
+
+
 # ------------------------------------------------------------------ no match and the SymPy fallback
 
 def test_no_match_state_offers_sympy_but_never_runs_it_automatically(monkeypatch):
@@ -346,7 +418,12 @@ def test_no_match_keeps_the_input_editable_and_the_reasons_visible():
     assert app.text_input(key="auto_input").value == "5/3"
     text = page_text(app)
     assert "No implemented sutra applies" in text
-    assert "Checked but not applicable" in [e.label.split(" (")[0] for e in app.expander]
+    assert any(
+        expander.label == "Why This Sutra? — AI Decision Flow"
+        for expander in app.expander
+    )
+    assert app.session_state["auto_analysis"].rejected
+    assert not any(expander.label.startswith("Checked but not applicable") for expander in app.expander)
 
 
 # ------------------------------------------------------------------ invalid and unsupported input

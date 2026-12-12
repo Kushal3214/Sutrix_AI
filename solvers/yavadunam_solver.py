@@ -206,12 +206,12 @@ class YavadunamSolver:
 
         base = cls.select_base(number)
         deviation = abs(number - base)
-        if number > base and 2 * deviation > base:
+        if 2 * deviation > base:
             raise YavadunamApplicabilityError(
                 f"{number} is not sufficiently close to a practical power-of-ten "
                 f"base; the nearest supported base is {base} with deviation "
-                f"{deviation}. For inputs above the base, this implementation "
-                "requires the excess to be no greater than half the selected base."
+                f"{deviation}. This implementation requires the absolute deviation "
+                "to be no greater than half the selected base."
             )
         return base
 

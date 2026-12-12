@@ -39,9 +39,13 @@ from solvers import (
 )
 from ui import components
 from ui.auto_solver import render_auto_solver_page
-from ui.auto_styles import nav_css
 from ui.home import render_home_page
 from ui.copy import build_result_summary
+from ui.solution_graph import (
+	clear_solution_graph_state,
+	render_solution_graph_entry,
+	render_solution_graph_workspace,
+)
 from ui.styles import base_css
 from ui.sutra_library import (
 	SUTRA_DOMAIN_IDS,
@@ -177,13 +181,12 @@ st.set_page_config(
 	page_title="Sutrix AI | Vedic Mathematics Reasoning Engine",
 	page_icon="∴",
 	layout="wide",
-	initial_sidebar_state="collapsed",
+	initial_sidebar_state="expanded",
 )
 
 
 def inject_styles() -> None:
 	st.markdown(base_css(), unsafe_allow_html=True)
-	st.markdown(nav_css(), unsafe_allow_html=True)
 
 
 def _current_page() -> str:
@@ -581,35 +584,33 @@ def _sunyam_input_labels() -> tuple[str, str, str, str]:
 
 def _render_nav_bar(is_verified: bool) -> None:
 	page = _current_page()
-	brand_col, nav_col, badge_col = st.columns([2.2, 3.9, 1.1])
-	with brand_col:
+	with st.sidebar:
 		st.markdown(
-			'<div class="sx-brand">'
+			'<div class="sx-sidebar-brand">'
 			'<span class="sx-brand-glyph">सू</span>'
-			'<div><div class="sx-brand-name">SUTRIX <span>AI</span></div>'
+			'<div><div class="sx-brand-name">Sutrix<span>AI</span></div>'
 			'<div class="sx-brand-sub">Explainable Framework for Vedic Mathematical Sutras</div></div>'
 			'</div>',
 			unsafe_allow_html=True,
 		)
-	with nav_col:
-		st.markdown('<div class="sx-nav">', unsafe_allow_html=True)
-		nav_cols = st.columns(len(NAV_ITEMS))
-		for nav_col_item, item in zip(nav_cols, NAV_ITEMS):
-			with nav_col_item:
-				button = st.button(
-					item,
-					key=f"nav_{item}",
-					use_container_width=True,
-					type="primary" if item == page else "secondary",
-				)
-				if button:
-					st.session_state["active_page"] = item
-					st.rerun()
-		st.markdown('</div>', unsafe_allow_html=True)
-	with badge_col:
-		badge_class = "sx-badge-verified" if is_verified else "sx-badge-neutral"
-		badge_text = "✓ Verified<br>Explainable Result" if is_verified else "Verified<br>Explainable Result"
-		st.markdown(f'<div class="{badge_class}">{badge_text}</div>', unsafe_allow_html=True)
+		for item in NAV_ITEMS:
+			if item == "About":
+				st.markdown('<hr class="sx-sidebar-divider">', unsafe_allow_html=True)
+			if st.button(
+				item,
+				key=f"nav_{item}",
+				width="stretch",
+				type="primary" if item == page else "secondary",
+			):
+				st.session_state["active_page"] = item
+				st.rerun()
+
+	badge_class = "sx-badge-verified" if is_verified else "sx-badge-neutral"
+	badge_text = "✓ Verified<br>Explainable Result" if is_verified else "Verified<br>Explainable Result"
+	st.markdown(
+		f'<div class="sx-status-row"><div class="{badge_class}">{badge_text}</div></div>',
+		unsafe_allow_html=True,
+	)
 
 
 def _render_history_page() -> None:
@@ -620,15 +621,15 @@ def _render_history_page() -> None:
 		return
 	rows = [
 		{
-			"Input 1": item["input_a"],
-			"Input 2": item["input_b"],
+			"Input 1": str(item["input_a"]),
+			"Input 2": str(item["input_b"]),
 			"Sutra": item["method"],
 			"Result": item["result"],
 			"Verified": "Verified" if item["verified"] else "Not verified",
 		}
 		for item in history
 	]
-	st.dataframe(rows, use_container_width=True, hide_index=True)
+	st.dataframe(rows, width="stretch", hide_index=True)
 
 
 def _render_about_page() -> None:
@@ -753,7 +754,7 @@ def _render_sutra_library_page(knowledge_base: KnowledgeBase) -> None:
 							"Use Sutra",
 							key=f"library_select_{sutra.sutra_id}",
 							help=f"Open {TRADITIONAL_NAMES[sutra.sutra_id]} in the Solver",
-							use_container_width=True,
+							width="stretch",
 						):
 							st.session_state["selected_method"] = method_map[sutra.sutra_id]
 							st.session_state["active_page"] = "Solver"
@@ -771,6 +772,11 @@ def main() -> None:
 	method_choice = st.session_state.get("selected_method", "Method 01 — Nikhilam Navatashcaramam Dashatah")
 	method_label = method_choice
 	sutra_id = {label: sutra_id for label, sutra_id in METHOD_ORDER}[method_label]
+	if page == "Solver":
+		active_graph_sutra = st.session_state.get("_manual_graph_active_sutra")
+		if active_graph_sutra != sutra_id:
+			clear_solution_graph_state("manual_graph_")
+			st.session_state["_manual_graph_active_sutra"] = sutra_id
 	sutra = knowledge_base.get_sutra(sutra_id)
 
 	try:
@@ -1098,6 +1104,10 @@ def main() -> None:
 		st.markdown('</div>', unsafe_allow_html=True)
 
 		if submitted:
+			clear_solution_graph_state("manual_graph_")
+			st.session_state["_manual_graph_run_id"] = (
+				st.session_state.get("_manual_graph_run_id", 0) + 1
+			)
 			if sutra_id == "S06" and operand_b != operand_d:
 				st.session_state.pop(solution_key, None)
 				st.session_state.pop(explanation_key, None)
@@ -1255,15 +1265,35 @@ def main() -> None:
 			else:
 				st.caption("Enter two numbers and select “Solve step-by-step” to generate a source-grounded derivation.")
 
+	solution = st.session_state.get(solution_key)
+	graph_is_verified = (
+		solution is not None
+		and solution.verification.verified is True
+		and last_explanation is not None
+		and last_explanation.verification.get("verified") is True
+	)
+
 	with right_col:
 		if last_explanation is not None:
 			components.render_final_answer(last_explanation)
 			components.render_verification(last_explanation)
+			if graph_is_verified:
+				render_solution_graph_entry(
+					solution,
+					key=f"manual_graph_{sutra_id}_{st.session_state.get('_manual_graph_run_id', 0)}",
+				)
 		else:
 			st.caption("No result yet. Solve a problem to compute the answer.")
 
 		components.render_applicability_notes(mathematics)
 		components.render_source_and_provenance(sutra)
+
+	if graph_is_verified:
+		graph_run_id = st.session_state.get("_manual_graph_run_id", 0)
+		render_solution_graph_workspace(
+			solution,
+			key=f"manual_graph_{sutra_id}_{graph_run_id}",
+		)
 
 	bottom_columns = st.columns([1, 1, 1], gap="medium")
 	with bottom_columns[0]:
@@ -1281,6 +1311,7 @@ def main() -> None:
 			with st.expander("Copy result text"):
 				st.code(summary_text, language=None)
 			if st.button("Reset", key=f"reset_{sutra_id}"):
+				clear_solution_graph_state("manual_graph_")
 				st.session_state.pop(solution_key, None)
 				st.session_state.pop(explanation_key, None)
 				st.session_state.pop(error_key, None)

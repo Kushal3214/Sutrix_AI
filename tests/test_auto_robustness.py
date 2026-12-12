@@ -115,7 +115,7 @@ def test_analysis_is_deterministic():
 def test_arithmetic_phase_one_behaviour_is_unchanged_for_plain_inputs():
     # Spot checks that the Phase 2 changes to the detector did not alter Phase 1 readings.
     expectations = {
-        "98 × 97": ["S02", "S03"], "25²": ["S05", "S15", "S03"], "99 × 47": ["S14", "S03"],
+        "98 × 97": ["S02", "S03"], "25²": ["S05", "S03"], "99 × 47": ["S14", "S03"],
         "1234 ÷ 112": ["S04"], "1/7": ["S12"], "96³": ["S15"],
     }
     for text, expected in expectations.items():

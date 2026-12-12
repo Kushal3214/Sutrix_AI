@@ -142,7 +142,8 @@ def test_no_applicable_algebraic_sutra_shows_reasons_and_no_solution():
         assert "No implemented sutra applies" in page, text
         assert "Final Answer" not in page, text
         assert "history" not in app.session_state or not app.session_state["history"], text
-        assert [e.label for e in app.expander if e.label.startswith("Checked but not applicable")], text
+        assert any(e.label == "Why This Sutra? — AI Decision Flow" for e in app.expander), text
+        assert not any(e.label.startswith("Checked but not applicable") for e in app.expander), text
 
 
 def test_unsupported_algebra_is_explained_on_the_page():
